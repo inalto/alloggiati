@@ -4,9 +4,37 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+description = "Riga di comando per Alloggiati Web: ricevute, account, tabelle, controlli."
 
 [[bin]]
 name = "alloggiati"
 path = "src/main.rs"
 
+[features]
+default = ["desktop-notifications"]
+# Notifiche del sistema operativo con `sync --notify`. Senza effetto fuori dai desktop.
+desktop-notifications = ["dep:notify-rust"]
+
 [dependencies]
+alloggiati-api = { workspace = true }
+alloggiati-app = { workspace = true }
+alloggiati-docscan = { workspace = true }
+alloggiati-domain = { workspace = true }
+alloggiati-store = { workspace = true }
+clap = { version = "4.6", features = ["derive"] }
+directories = "6"
+jiff = { workspace = true }
+rpassword = "8"
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+notify-rust = { version = "4.19", optional = true }
+
+[dev-dependencies]
+assert_cmd = "2.2"
+predicates = "3.1"
+tempfile = "3"
+wiremock = "0.6"

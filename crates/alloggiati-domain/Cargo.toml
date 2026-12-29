@@ -6,3 +6,10 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+jiff = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+unicode-normalization = "0.1.26"
+
+[dev-dependencies]
+serde_json = { workspace = true }

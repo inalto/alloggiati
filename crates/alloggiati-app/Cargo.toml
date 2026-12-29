@@ -6,3 +6,21 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+alloggiati-api = { workspace = true }
+alloggiati-docscan = { workspace = true }
+alloggiati-domain = { workspace = true }
+alloggiati-store = { workspace = true }
+# Fusi orari incorporati: "Europe/Rome" non deve dipendere dal sistema.
+jiff = { workspace = true, features = ["tzdb-bundle-always"] }
+reqwest = { workspace = true }
+secrecy = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+base64 = { workspace = true }
+tempfile = "3"
+wiremock = "0.6"
