@@ -123,6 +123,7 @@ dependencies = [
  "alloggiati-store",
  "async-trait",
  "jiff",
+ "objc2-foundation",
  "secrecy",
  "serde",
  "serde_json",

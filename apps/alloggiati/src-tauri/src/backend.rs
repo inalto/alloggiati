@@ -102,10 +102,26 @@ fn open_app<R: Runtime>(handle: &AppHandle<R>) -> UiResult<App> {
         .app_data_dir()
         .map_err(|error| UiError::new("io", format!("Cartella dei dati non trovata: {error}")))?;
     let store = Store::open(&data_dir)?;
+    #[cfg(target_os = "ios")]
+    exclude_from_backup(&data_dir)?;
     let secrets = secrets::platform_store().map_err(AppError::from)?;
     let client = Client::new().map_err(AppError::from)?;
     let notifier: Arc<dyn Notifier> = Arc::new(TauriNotifier(handle.clone()));
     Ok(App::new(store, secrets, client, notifier, data_dir))
+}
+
+/// Dati degli ospiti e ricevute non devono finire nei backup di iCloud o del computer.
+#[cfg(target_os = "ios")]
+fn exclude_from_backup(dir: &std::path::Path) -> UiResult<()> {
+    use objc2_foundation::{NSNumber, NSString, NSURL, NSURLIsExcludedFromBackupKey};
+
+    let failed = || UiError::new("io", "Impossibile escludere i dati dal backup.");
+    let path = NSString::from_str(dir.to_str().ok_or_else(failed)?);
+    let url = NSURL::fileURLWithPath_isDirectory(&path, true);
+    let yes = NSNumber::new_bool(true);
+    // SAFETY: la chiave è una costante di Foundation e vuole un NSNumber booleano.
+    unsafe { url.setResourceValue_forKey_error(Some(&yes), NSURLIsExcludedFromBackupKey) }
+        .map_err(|_| failed())
 }
 
 #[cfg(test)]

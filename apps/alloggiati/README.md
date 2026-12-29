@@ -113,11 +113,14 @@ Il codice compila per `aarch64-linux-android`, ma non è mai stato eseguito su u
    - foto: dopo uno scatto, dopo uno scatto annullato e dopo aver chiuso l'app a metà e averla riaperta, `adb shell ls /sdcard/Android/data/it.inalto.alloggiati/files/Pictures` non deve elencare file `JPEG_*.jpg`;
    - tastiera aperta: il campo e i suggerimenti dei luoghi restano visibili.
 
-## iOS (da fare)
+## macOS e iOS
 
-Mai compilato. Dopo `cargo tauri ios init`, su un Mac:
+Su un Mac `cargo tauri build --debug` crea `Alloggiati.app` e il `.dmg`; via ssh serve `CI=true`, altrimenti il `.dmg` fallisce.
 
-1. `NSCameraUsageDescription` in `Info.plist`.
-2. Escludere la cartella dei dati dai backup di iCloud e del computer, impostando all'avvio `isExcludedFromBackup` (`URLResourceValues`) su di essa. Oggi il codice non lo fa.
+iOS: il codice Rust compila per simulatore e dispositivo, ma l'app completa non è mai stata costruita né eseguita. Dopo `cargo tauri ios init`:
+
+1. Il permesso fotocamera arriva da `src-tauri/Info.ios.plist`, che Tauri unisce da solo.
+2. All'avvio l'app esclude la cartella dei dati dai backup (`exclude_from_backup` in `src-tauri/src/backend.rs`): compila, mai eseguito.
+3. Per un iPhone vero servono Team ID e firma (`APPLE_DEVELOPMENT_TEAM`).
 
 L'icona sorgente è `src-tauri/icons/app-icon.svg`.
