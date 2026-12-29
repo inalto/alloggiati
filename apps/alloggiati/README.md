@@ -123,4 +123,24 @@ iOS: il codice Rust compila per simulatore e dispositivo, ma l'app completa non 
 2. All'avvio l'app esclude la cartella dei dati dai backup (`exclude_from_backup` in `src-tauri/src/backend.rs`): compila, mai eseguito.
 3. Per un iPhone vero servono Team ID e firma (`APPLE_DEVELOPMENT_TEAM`).
 
+### TestFlight
+
+Preparato, mai eseguito: mancano la chiave API e l'app su App Store Connect.
+
+Una volta sola, dal sito Apple:
+
+1. In App Store Connect creare l'app con identificatore `it.inalto.alloggiati` (prima va registrato l'App ID nel portale sviluppatori, team `5DT95TV7G5`).
+2. In «Utenti e accessi → Integrazioni» creare una chiave API con ruolo App Manager e scaricare `AuthKey_<ID>.p8` sul Mac, fuori dal repository.
+3. Sul Mac completare Xcode: `sudo xcodebuild -runFirstLaunch`.
+
+Poi, a ogni invio, sul Mac da `apps/alloggiati`:
+
+```sh
+APPLE_API_KEY=<ID chiave> APPLE_API_ISSUER=<ID emittente> APPLE_API_KEY_PATH=~/chiavi/AuthKey_<ID chiave>.p8 sh scripts/testflight.sh
+```
+
+Lo script firma con il team indicato in `tauri.conf.json` (certificato e profilo li crea Xcode tramite la chiave), usa data e ora come numero di build e carica l'IPA con `altool`. `SOLO_BUILD=1` si ferma all'IPA.
+
+Già a posto: icone senza trasparenza (`icons/ios`, rigenerabili con `cargo tauri icon icons/app-icon.svg --ios-color "#1f5fa8"` e poi togliendo il canale alfa), permesso fotocamera, rete locale e dichiarazione sulla cifratura in `src-tauri/Info.ios.plist`. Prima della revisione per i tester esterni servono anche l'informativa sulla privacy e le risposte sul trattamento dei dati.
+
 L'icona sorgente è `src-tauri/icons/app-icon.svg`.
