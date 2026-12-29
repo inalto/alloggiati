@@ -47,6 +47,8 @@
     "active": true,
     "targets": "all",
     "category": "Business",
+    "publisher": "Martini Multimedia s.a.s.",
+    "copyright": "© 2026 Martini Multimedia s.a.s.",
     "iOS": {
       "developmentTeam": "5DT95TV7G5",
       "minimumSystemVersion": "15.0"

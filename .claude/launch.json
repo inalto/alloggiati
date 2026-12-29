@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "alloggiati-mock",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "apps/alloggiati", "run", "dev:mock"],
+      "port": 1420
+    }
+  ]
+}

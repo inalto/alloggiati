@@ -1,4 +1,6 @@
 <script lang="ts">
+  import logo from "../assets/martini-multimedia.svg";
+  import logoLight from "../assets/martini-multimedia-chiaro.svg";
   import {
     deleteOcrModels,
     getAutostart,
@@ -386,11 +388,43 @@
       <p class="small muted break">
         Versione {app.info?.version}{#if !app.mobile && app.info?.dataDir}<br />Dati: {app.info.dataDir}{/if}
       </p>
+      <address class="maker">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset={logoLight} />
+          <img src={logo} alt="Martini Multimedia" width="122" height="50" />
+        </picture>
+        <p class="small muted">
+          Realizzata da Martini Multimedia s.a.s.<br />
+          Fraz. Le Ronc Dessous, 15, 11020 Saint-Vincent (AO)<br />
+          Tel. +39 0166 51 36 40, martini-multimedia.net<br />
+          P. IVA IT01099890079
+        </p>
+      </address>
     </div>
   </section>
 </div>
 
 <style>
+  .maker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-style: normal;
+  }
+
+  .maker img {
+    display: block;
+    width: 7.625rem;
+    height: auto;
+  }
+
+  .maker p {
+    margin: 0;
+  }
   .add {
     color: var(--brand);
     font-weight: 600;
