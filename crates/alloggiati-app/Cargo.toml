@@ -12,6 +12,7 @@ alloggiati-domain = { workspace = true }
 alloggiati-store = { workspace = true }
 # Fusi orari incorporati: "Europe/Rome" non deve dipendere dal sistema.
 jiff = { workspace = true, features = ["tzdb-bundle-always"] }
+alloggiati-http = { workspace = true }
 reqwest = { workspace = true }
 secrecy = { workspace = true }
 serde = { workspace = true }

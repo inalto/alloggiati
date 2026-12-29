@@ -8,9 +8,9 @@ rust-version.workspace = true
 [features]
 default = ["ocrs", "ollama"]
 # OCR locale in Rust puro (crate `ocrs` + `rten`), modelli scaricati a richiesta.
-ocrs = ["dep:ocrs", "dep:rten", "dep:reqwest", "tokio/fs", "tokio/io-util"]
+ocrs = ["dep:ocrs", "dep:rten", "dep:alloggiati-http", "dep:reqwest", "tokio/fs", "tokio/io-util"]
 # VLM locale tramite un server Ollama.
-ollama = ["dep:reqwest", "dep:base64", "dep:serde_json"]
+ollama = ["dep:alloggiati-http", "dep:reqwest", "dep:base64", "dep:serde_json"]
 
 [dependencies]
 serde = { workspace = true }
@@ -21,6 +21,7 @@ async-trait = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+alloggiati-http = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 ocrs = { version = "0.14", optional = true }

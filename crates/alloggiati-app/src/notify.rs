@@ -130,7 +130,7 @@ impl NtfyNotifier {
             .ok()
             .filter(|u| matches!(u.scheme(), "http" | "https") && u.query().is_none())
             .ok_or(NotifyError::InvalidServer)?;
-        let http = reqwest::Client::builder()
+        let http = alloggiati_http::client_builder()
             .timeout(NTFY_TIMEOUT)
             .redirect(redirect::Policy::none())
             .build()

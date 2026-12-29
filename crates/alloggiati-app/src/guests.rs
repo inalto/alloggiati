@@ -291,13 +291,22 @@ impl App {
         .await
     }
 
-    /// Elimina un arrivo, dopo l'eventuale invio in corso. `false` se non esisteva.
+    /// Elimina una bozza o un arrivo rifiutato; `false` se non esisteva.
+    ///
+    /// Attende l'eventuale invio in corso: se intanto l'arrivo è partito, anche in
+    /// parte o con esito incerto, resta nello storico.
     pub async fn delete_arrival(&self, arrival_id: i64) -> Result<bool> {
         let Some(arrival) = self.db(move |s| s.arrival(arrival_id)).await? else {
             return Ok(false);
         };
         let state = self.account_state(arrival.account_id);
         let _guard = state.arrivals.lock().await;
+        // Riletto con il lock preso, come in `save_draft`.
+        let Some(current) = self.db(move |s| s.arrival(arrival_id)).await? else {
+            return Ok(false);
+        };
+        ensure_same_account(&current, arrival.account_id)?;
+        ensure_sendable(&current)?;
         self.db(move |s| s.delete_arrival(arrival_id)).await
     }
 }
@@ -325,7 +334,7 @@ pub(crate) fn ensure_sendable(arrival: &Arrival) -> Result<()> {
 pub(crate) fn stored_guests(arrival: &Arrival) -> Result<Vec<GuestInput>> {
     if arrival.is_anonymized() {
         return Err(AppError::Invalid(
-            "I dati degli ospiti sono già stati cancellati dopo la ricevuta".into(),
+            "I dati degli ospiti sono già stati cancellati".into(),
         ));
     }
     // L'errore di serde può citare il contenuto: non va propagato.

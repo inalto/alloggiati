@@ -6,7 +6,7 @@ Strumenti per gestori di strutture ricettive che comunicano gli ospiti ad [Allog
 - Scarica le ricevute PDF degli ultimi 30 giorni.
 - Legge i documenti da una foto, sul computer e senza servizi cloud.
 
-**Stato**: sono pronti le librerie e la riga di comando. L'app grafica (Tauri 2, prevista in `apps/alloggiati`) non c'è ancora, e dalla riga di comando non si inviano schedine. Finora le prove usano solo un servizio finto locale: nulla è stato verificato contro quello reale.
+**Stato**: sono pronti le librerie, la riga di comando e l'app (Tauri 2, in `apps/alloggiati`), provata finora solo su Windows. Dalla riga di comando non si inviano schedine. Finora le prove usano solo un servizio finto locale: nulla è stato verificato contro quello reale.
 
 ## Struttura
 
@@ -14,10 +14,12 @@ Strumenti per gestori di strutture ricettive che comunicano gli ospiti ad [Allog
 |---|---|
 | `crates/alloggiati-domain` | schedina, tracciato, validazione, tabelle ufficiali |
 | `crates/alloggiati-api` | client SOAP |
+| `crates/alloggiati-http` | client HTTPS comune, con i certificati per Android |
 | `crates/alloggiati-docscan` | lettura documenti: MRZ, codice fiscale, OCR |
 | `crates/alloggiati-store` | archivio SQLite, PDF, portachiavi di sistema |
 | `crates/alloggiati-app` | casi d'uso: accesso, invio, ricevute, promemoria |
 | `crates/alloggiati-cli` | il comando `alloggiati` |
+| `apps/alloggiati` | app per computer e telefono, con un proprio workspace Cargo: vedi il suo README |
 | `docs/` | design e ricerca sul servizio |
 | `scarica_ricevute.py` | script Python autonomo per le sole ricevute |
 
@@ -55,11 +57,31 @@ Dai sorgenti: `cargo run -p alloggiati-cli -- <comando>`. Ogni comando ha `--hel
 | 2 | credenziali mancanti o rifiutate: vanno corrette prima di riprovare |
 | 64 | argomenti non validi |
 
-I dati stanno nella stessa cartella che userà l'app desktop, modificabile con `--data-dir`:
+I dati stanno nella stessa cartella dell'app desktop, modificabile con `--data-dir`:
 
 - Windows: `%APPDATA%\it.inalto.alloggiati`
 - macOS: `~/Library/Application Support/it.inalto.alloggiati`
 - Linux: `~/.local/share/it.inalto.alloggiati`
+
+## App per computer e telefono
+
+In `apps/alloggiati`: Tauri 2, con interfaccia Svelte. Servono anche Node e `tauri-cli` 2 (`cargo install tauri-cli --locked`). I comandi partono da quella cartella.
+
+```sh
+npm install
+npm run dev:mock     # solo interfaccia nel browser, con dati finti: http://localhost:1420
+cargo tauri dev      # app vera, con archivio e portachiavi veri
+npm run build        # controllo dei tipi e interfaccia in dist/
+cargo tauri build    # programma e installatori per il sistema in uso
+```
+
+| Sistema | Preparazione | Compilazione |
+|---|---|---|
+| Windows, macOS, Linux | [prerequisiti di Tauri](https://v2.tauri.app/start/prerequisites/) | `cargo tauri build` |
+| Android | SDK e NDK, `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`, poi `cargo tauri android init` | `cargo tauri android build --apk` |
+| iOS | un Mac con Xcode, poi `cargo tauri ios init` | `cargo tauri ios build` |
+
+Android e iOS non sono ancora stati provati su un dispositivo. Prima di usarli con dati veri servono le modifiche a manifest e backup descritte in [`apps/alloggiati/README.md`](apps/alloggiati/README.md), dove si trovano anche le scelte di progetto.
 
 ## Avvertenze
 
@@ -69,8 +91,9 @@ I dati stanno nella stessa cartella che userà l'app desktop, modificabile con `
 - Password e WSKEY sono salvate solo nel portachiavi di sistema. Se il servizio le rifiuta, la sincronizzazione si sospende finché non le correggi.
 
 **Dati personali**
-- Le foto dei documenti non vengono mai salvate. Con Ollama attivo la foto va all'indirizzo configurato: tienilo sul tuo computer.
-- L'archivio locale contiene i dati degli ospiti e non è cifrato: proteggi il computer, per esempio con la cifratura del disco. Dopo il download della ricevuta i dati vengono cancellati (impostazione predefinita).
+- Le foto dei documenti non vengono conservate. Su Android la fotocamera ne scrive una copia temporanea nella cartella privata dell'app, eliminata appena la foto è in memoria e di nuovo all'avvio.
+- Con Ollama attivo la foto va all'indirizzo configurato: tienilo sul tuo computer. I modelli cloud di Ollama sono rifiutati.
+- L'archivio locale contiene i dati degli ospiti e non è cifrato: proteggi il computer, per esempio con la cifratura del disco. Con l'impostazione predefinita i dati vengono cancellati dopo il download della ricevuta, o 7 giorni dopo la data di arrivo se l'arrivo non è mai stato inviato. Quelli con esito incerto restano finché non lo chiarisci.
 - `scan` stampa dati personali: attenzione a dove finisce l'output.
 - Le notifiche ntfy, se attivate, contengono solo testi generici.
 - Conserva le ricevute per 5 anni. Il servizio le offre per 30 giorni, quindi esegui `sync` con regolarità.

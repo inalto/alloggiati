@@ -27,7 +27,7 @@ pub use ocrs_engine::{
     ensure_models, models_present,
 };
 #[cfg(feature = "ollama")]
-pub use ollama::{OllamaVlm, VlmError, VlmExtraction};
+pub use ollama::{OllamaVlm, VlmError, VlmExtraction, is_cloud_model};
 pub use scan::{OcrEngine, OcrError, ScanError, scan};
 pub use types::{Confidence, DocKind, Field, ScannedDocument, SexGuess, Source};
 

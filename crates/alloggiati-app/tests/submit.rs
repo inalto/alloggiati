@@ -62,9 +62,15 @@ async fn sent_arrival_cannot_be_sent_or_edited_again() {
         bench.app.submit_arrival(id, SubmitMode::TestThenSend),
         bench.app.submit_arrival(id, SubmitMode::TestThenSend),
     );
-    assert_eq!(first.unwrap().status, ArrivalStatus::Sent);
+    // Una sola delle due prende il lock per prima, ma non è detto quale.
+    let (sent, refused) = if first.is_ok() {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    assert_eq!(sent.unwrap().status, ArrivalStatus::Sent);
     assert!(matches!(
-        second,
+        refused,
         Err(AppError::NotSendable {
             status: ArrivalStatus::Sent
         })
@@ -260,6 +266,38 @@ async fn interrupted_send_is_left_uncertain() {
     task.abort();
     assert!(task.await.unwrap_err().is_cancelled());
     assert_eq!(status(&bench, id).await, ArrivalStatus::Uncertain);
+}
+
+#[tokio::test]
+async fn deleting_during_the_send_keeps_the_arrival() {
+    for (reply, expected) in [
+        (None, ArrivalStatus::Sent),
+        (Some(Reply::Slow(String::new())), ArrivalStatus::Uncertain),
+    ] {
+        let bench = Bench::new().await;
+        let id = bench.draft(vec![guest("single", "Mario")]).await;
+        if let Some(reply) = reply {
+            bench.queue("Send", reply);
+        }
+        let app = bench.app.clone();
+        let task =
+            tokio::spawn(async move { app.submit_arrival(id, SubmitMode::TestThenSend).await });
+        while bench.calls("Test").is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+        let deleted = bench.app.delete_arrival(id).await;
+        assert!(matches!(deleted, Err(AppError::NotSendable { status }) if status == expected));
+        assert_eq!(task.await.unwrap().unwrap().status, expected);
+        assert_eq!(status(&bench, id).await, expected);
+    }
+}
+
+#[tokio::test]
+async fn only_unsent_arrivals_can_be_deleted() {
+    let bench = Bench::new().await;
+    let id = bench.draft(family()).await;
+    assert!(bench.app.delete_arrival(id).await.unwrap());
+    assert!(!bench.app.delete_arrival(id).await.unwrap());
 }
 
 #[tokio::test]

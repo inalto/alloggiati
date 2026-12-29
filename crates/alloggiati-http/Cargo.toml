@@ -1,0 +1,16 @@
+[package]
+name = "alloggiati-http"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Costruzione dei client HTTPS, uguale per tutti i crate e tutte le piattaforme."
+
+[dependencies]
+reqwest = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+webpki-root-certs = "1"
+
+[dev-dependencies]
+webpki-root-certs = "1"

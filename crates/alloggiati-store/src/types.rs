@@ -62,7 +62,8 @@ pub struct Arrival {
 
 impl Arrival {
     /// Vero se i dati degli ospiti sono stati cancellati da
-    /// [`Store::purge_guest_data`](crate::Store::purge_guest_data).
+    /// [`Store::purge_guest_data`](crate::Store::purge_guest_data) o
+    /// [`Store::purge_unsent_guests`](crate::Store::purge_unsent_guests).
     #[must_use]
     pub fn is_anonymized(&self) -> bool {
         is_anonymized(&self.guests_json)
@@ -217,7 +218,8 @@ pub struct Settings {
     pub ollama_enabled: bool,
     pub ollama_url: String,
     pub ollama_model: String,
-    /// Cancella i dati degli ospiti dopo il download della ricevuta.
+    /// Cancella i dati degli ospiti dopo il download della ricevuta, e quelli degli
+    /// arrivi mai inviati quando non si possono più inviare.
     pub purge_after_receipt: bool,
 }
 

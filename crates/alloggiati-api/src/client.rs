@@ -83,7 +83,7 @@ impl Client {
                 "l'indirizzo del servizio deve iniziare con https://".into(),
             ));
         }
-        let http = reqwest::Client::builder()
+        let http = alloggiati_http::client_builder()
             .user_agent(concat!("alloggiati/", env!("CARGO_PKG_VERSION")))
             .timeout(config.timeout)
             // Un 307/308 ripeterebbe il POST, credenziali e schedine comprese.

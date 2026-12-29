@@ -323,6 +323,34 @@ async fn purge_and_notification_follow_settings() {
 }
 
 #[tokio::test]
+async fn purge_works_without_synchronization_and_reaches_unsent_arrivals() {
+    let bench = Bench::new().await;
+    let draft = bench.draft(family()).await;
+    let uncertain = sent(
+        &bench,
+        bench.account,
+        days_ago(20),
+        ArrivalStatus::Uncertain,
+    );
+    let covered = sent(&bench, bench.account, days_ago(3), ArrivalStatus::Sent);
+    bench
+        .app
+        .store()
+        .set_receipt_state(bench.account, days_ago(3), ReceiptState::Downloaded, None)
+        .unwrap();
+    assert_eq!(bench.app.purge_guests(today()).await.unwrap(), 1);
+    assert!(anonymized(&bench, covered) && !anonymized(&bench, draft));
+
+    settings(&bench, |s| s.purge_after_receipt = false);
+    let later = today() + 8.days();
+    assert_eq!(bench.app.purge_guests(later).await.unwrap(), 0);
+    settings(&bench, |s| s.purge_after_receipt = true);
+    assert_eq!(bench.app.purge_guests(later).await.unwrap(), 1);
+    assert!(anonymized(&bench, draft) && !anonymized(&bench, uncertain));
+    assert!(bench.server.received_requests().await.unwrap().is_empty());
+}
+
+#[tokio::test]
 async fn ntfy_follows_settings_and_gets_only_generic_text() {
     let ntfy = wiremock::MockServer::start().await;
     wiremock::Mock::given(wiremock::matchers::path("/argomento-casuale"))

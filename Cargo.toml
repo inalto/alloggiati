@@ -13,6 +13,7 @@ rust-version = "1.95"
 alloggiati-domain = { path = "crates/alloggiati-domain" }
 alloggiati-api = { path = "crates/alloggiati-api" }
 alloggiati-docscan = { path = "crates/alloggiati-docscan" }
+alloggiati-http = { path = "crates/alloggiati-http" }
 alloggiati-store = { path = "crates/alloggiati-store" }
 alloggiati-app = { path = "crates/alloggiati-app" }
 

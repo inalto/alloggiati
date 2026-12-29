@@ -26,6 +26,9 @@ use crate::{
 pub(crate) const WINDOW_DAYS: i32 = 30;
 /// Dopo tanti giorni di fila senza risposta si rinuncia fino al giro successivo.
 const MAX_NETWORK_FAILURES: u32 = 2;
+/// Dopo questi giorni un arrivo mai inviato perde i dati degli ospiti: non si può più
+/// inviare da due giorni dopo l'arrivo, il resto serve a comunicarlo in ritardo.
+const UNSENT_DAYS: i32 = 7;
 const LOCK_FILE: &str = "sync.lock";
 
 /// Esito della richiesta di un giorno.
@@ -167,7 +170,7 @@ impl App {
         }
         if result.is_ok() {
             result = self
-                .purge_covered_guests(today)
+                .purge_guests(today)
                 .await
                 .map(|purged| report.purged = purged);
         }
@@ -402,14 +405,19 @@ impl App {
         Ok(())
     }
 
-    /// Cancella i dati degli ospiti già coperti da ricevuta, se previsto.
-    async fn purge_covered_guests(&self, today: Date) -> Result<usize> {
+    /// Se le impostazioni lo prevedono, cancella i dati degli ospiti già coperti da
+    /// ricevuta e quelli degli arrivi mai inviati, una settimana dopo la data di arrivo.
+    ///
+    /// Non usa la rete. Va chiamata anche quando le ricevute non si scaricano.
+    pub async fn purge_guests(&self, today: Date) -> Result<usize> {
         self.blocking(move |app| {
             let store = &app.inner.store;
             if !store.settings()?.purge_after_receipt {
                 return Ok(0);
             }
-            Ok(store.purge_guest_data(purge_limit(store, today)?)?)
+            let covered = store.purge_guest_data(purge_limit(store, today)?)?;
+            let unsent = store.purge_unsent_guests(today.checked_sub(UNSENT_DAYS.days())?)?;
+            Ok(covered + unsent)
         })
         .await
     }

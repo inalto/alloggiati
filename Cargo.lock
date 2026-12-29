@@ -54,6 +54,7 @@ dependencies = [
 name = "alloggiati-api"
 version = "0.1.0"
 dependencies = [
+ "alloggiati-http",
  "base64 0.22.1",
  "jiff",
  "quick-xml",
@@ -73,6 +74,7 @@ dependencies = [
  "alloggiati-api",
  "alloggiati-docscan",
  "alloggiati-domain",
+ "alloggiati-http",
  "alloggiati-store",
  "base64 0.22.1",
  "jiff",
@@ -116,6 +118,7 @@ name = "alloggiati-docscan"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
+ "alloggiati-http",
  "async-trait",
  "base64 0.22.1",
  "image",
@@ -140,6 +143,14 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.27",
  "unicode-normalization",
+]
+
+[[package]]
+name = "alloggiati-http"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "webpki-root-certs",
 ]
 
 [[package]]

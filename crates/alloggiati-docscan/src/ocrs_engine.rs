@@ -79,7 +79,7 @@ async fn ensure(
     progress: &mut (dyn FnMut(DownloadProgress) + Send),
 ) -> Result<(), OcrError> {
     tokio::fs::create_dir_all(dir).await?;
-    let client = reqwest::Client::builder()
+    let client = alloggiati_http::client_builder()
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(60))
         .build()

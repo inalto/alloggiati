@@ -9,6 +9,7 @@ rust-version.workspace = true
 base64 = { workspace = true }
 jiff = { workspace = true }
 quick-xml = { workspace = true }
+alloggiati-http = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }

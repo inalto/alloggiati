@@ -54,6 +54,11 @@ pub enum VlmError {
     Unreachable,
     #[error("il modello non ha risposto in tempo")]
     Timeout,
+    #[error("il modello non è installato in Ollama")]
+    ModelMissing,
+    /// Ollama inoltrerebbe la foto a un servizio esterno.
+    #[error("i modelli cloud di Ollama inviano la foto a un servizio esterno: scegline uno locale")]
+    CloudModel,
     #[error("Ollama ha risposto con un errore ({status}): {message}")]
     Server { status: u16, message: String },
     #[error("risposta del modello non comprensibile")]
@@ -122,6 +127,19 @@ struct TagsResponse {
 #[derive(Deserialize)]
 struct ModelTag {
     name: String,
+    /// Presenti solo per i modelli eseguiti altrove, anche se rinominati.
+    #[serde(default)]
+    remote_host: Option<String>,
+    #[serde(default)]
+    remote_model: Option<String>,
+}
+
+/// Vero se il nome indica un modello cloud di Ollama (`nome:cloud`, `nome:120b-cloud`):
+/// il server locale ne inoltra le richieste a un servizio esterno.
+#[must_use]
+pub fn is_cloud_model(name: &str) -> bool {
+    let name = name.trim().to_ascii_lowercase();
+    name.ends_with(":cloud") || name.ends_with("-cloud")
 }
 
 impl OllamaVlm {
@@ -137,7 +155,7 @@ impl OllamaVlm {
     }
 
     fn client(&self) -> Result<reqwest::Client, VlmError> {
-        reqwest::Client::builder()
+        alloggiati_http::client_builder()
             .connect_timeout(CONNECT_TIMEOUT)
             // La foto non deve poter essere dirottata verso un altro host né passare da un
             // proxy configurato nell'ambiente.
@@ -147,31 +165,47 @@ impl OllamaVlm {
             .map_err(|_| VlmError::Unreachable)
     }
 
-    /// Vero se il server risponde e il modello è già installato.
-    pub async fn is_available(&self) -> bool {
-        let Ok(client) = self.client() else {
-            return false;
-        };
-        let request = client.get(self.url("/api/tags")).timeout(CONNECT_TIMEOUT);
-        let Ok(response) = request.send().await else {
-            return false;
-        };
-        if !response.status().is_success() {
-            return false;
+    /// Verifica, senza inviare immagini, che il server risponda e che il modello sia
+    /// installato ed eseguito lì.
+    pub async fn check(&self) -> Result<(), VlmError> {
+        if is_cloud_model(&self.model) {
+            return Err(VlmError::CloudModel);
         }
-        let Ok(body) = response.bytes().await else {
-            return false;
-        };
+        let response = self
+            .client()?
+            .get(self.url("/api/tags"))
+            .timeout(CONNECT_TIMEOUT)
+            .send()
+            .await
+            .map_err(network_error)?;
+        if !response.status().is_success() {
+            return Err(VlmError::Unreachable);
+        }
+        let body = response.bytes().await.map_err(network_error)?;
+        let tags: TagsResponse = serde_json::from_slice(&body).map_err(|_| VlmError::Malformed)?;
         let latest = format!("{}:latest", self.model);
-        serde_json::from_slice::<TagsResponse>(&body).is_ok_and(|tags| {
-            tags.models
-                .iter()
-                .any(|m| m.name == self.model || m.name == latest)
-        })
+        let model = tags
+            .models
+            .iter()
+            .find(|m| m.name == self.model)
+            .or_else(|| tags.models.iter().find(|m| m.name == latest))
+            .ok_or(VlmError::ModelMissing)?;
+        let remote = |field: &Option<String>| field.as_ref().is_some_and(|v| !v.is_empty());
+        if remote(&model.remote_host) || remote(&model.remote_model) {
+            return Err(VlmError::CloudModel);
+        }
+        Ok(())
     }
 
-    /// Chiede al modello i dati visibili nell'immagine.
+    /// Vero se il server risponde e il modello è installato ed eseguito lì.
+    pub async fn is_available(&self) -> bool {
+        self.check().await.is_ok()
+    }
+
+    /// Chiede al modello i dati visibili nell'immagine, che parte solo se
+    /// [`OllamaVlm::check`] conferma un modello locale.
     pub async fn extract(&self, image: &[u8]) -> Result<VlmExtraction, VlmError> {
+        self.check().await?;
         let properties: serde_json::Map<String, Value> = KEYS
             .iter()
             .map(|k| ((*k).to_string(), json!({ "type": ["string", "null"] })))
@@ -344,8 +378,17 @@ mod tests {
         }))
     }
 
+    async fn tags(server: &MockServer, models: Value) {
+        Mock::given(method("GET"))
+            .and(path("/api/tags"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"models": models})))
+            .mount(server)
+            .await;
+    }
+
     async fn server(response: ResponseTemplate) -> (MockServer, OllamaVlm) {
         let server = MockServer::start().await;
+        tags(&server, json!([{"name": "m"}])).await;
         Mock::given(method("POST"))
             .and(path("/api/chat"))
             .and(body_partial_json(json!({
@@ -371,7 +414,7 @@ mod tests {
         assert_eq!(got.sex, None);
         assert_eq!(got.birth_place.as_deref(), Some("Roma"));
         assert_eq!(got.document_number.as_deref(), Some("123"));
-        let request = &server.received_requests().await.unwrap()[0];
+        let request = &server.received_requests().await.unwrap()[1];
         let body: Value = serde_json::from_slice(&request.body).unwrap();
         assert_eq!(body["messages"][0]["images"][0], STANDARD.encode(b"foto"));
     }
@@ -398,19 +441,47 @@ mod tests {
     #[tokio::test]
     async fn availability_requires_the_model() {
         let server = MockServer::start().await;
-        Mock::given(method("GET"))
-            .and(path("/api/tags"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(
-                json!({"models": [{"name": "qwen3.5:2b"}, {"name": "altro:latest"}]}),
-            ))
-            .mount(&server)
-            .await;
+        tags(
+            &server,
+            json!([{"name": "qwen3.5:2b"}, {"name": "altro:latest"}]),
+        )
+        .await;
         for (model, expected) in [("qwen3.5:2b", true), ("altro", true), ("qwen3.5", false)] {
             assert_eq!(
                 OllamaVlm::new(server.uri(), model).is_available().await,
                 expected
             );
         }
+    }
+
+    /// Il server riceve al più la richiesta dell'elenco, mai la foto.
+    #[tokio::test]
+    async fn photos_never_reach_cloud_models() {
+        let server = MockServer::start().await;
+        tags(
+            &server,
+            json!([
+                {"name": "vl:cloud"},
+                {"name": "copia:latest", "remote_model": "vl", "remote_host": "https://example.com"},
+            ]),
+        )
+        .await;
+        for model in ["vl:cloud", " VL:120b-Cloud ", "copia"] {
+            let vlm = OllamaVlm::new(server.uri(), model);
+            assert!(matches!(
+                vlm.extract(b"foto").await,
+                Err(VlmError::CloudModel)
+            ));
+            assert!(!vlm.is_available().await);
+        }
+        let vlm = OllamaVlm::new(server.uri(), "assente");
+        assert!(matches!(
+            vlm.extract(b"foto").await,
+            Err(VlmError::ModelMissing)
+        ));
+        let requests = server.received_requests().await.unwrap();
+        assert!(requests.iter().all(|r| r.url.path() == "/api/tags"));
+        assert!(!is_cloud_model("qwen3.5:2b") && !is_cloud_model("cloudy:latest"));
     }
 
     #[test]

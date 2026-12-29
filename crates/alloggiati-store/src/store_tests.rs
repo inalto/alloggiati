@@ -72,7 +72,7 @@ fn open_migrates_uses_wal_and_persists() {
     let version: i64 = conn
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .unwrap();
-    assert_eq!((mode.as_str(), version), ("wal", 1));
+    assert_eq!((mode.as_str(), version), ("wal", 2));
 }
 
 #[test]
@@ -409,6 +409,54 @@ fn purge_anonymizes_only_expired_sent_arrivals() {
     }
     assert_eq!(store.purge_guest_data(cutoff).unwrap(), 0);
     assert_eq!(store.purge_guest_data(date(2026, 3, 9)).unwrap(), 2);
+}
+
+#[test]
+fn purge_unsent_waits_for_the_date_and_the_last_change() {
+    let (store, a) = store_with_account();
+    let save = |status, arrival_date| {
+        store
+            .save_arrival(&Arrival {
+                arrival_date,
+                status,
+                ..arrival(a)
+            })
+            .unwrap()
+    };
+    let draft = save(ArrivalStatus::Draft, DAY);
+    let failed = save(ArrivalStatus::Failed, DAY);
+    let on_limit = save(ArrivalStatus::Draft, date(2026, 3, 8));
+    let uncertain = store
+        .save_arrival(&sent(a, ArrivalStatus::Uncertain, "2026-03-07T10:00:00Z"))
+        .unwrap();
+    let limit = date(2026, 3, 8);
+    // Appena modificati: per esempio un esito incerto riportato a bozza dopo giorni.
+    assert_eq!(store.purge_unsent_guests(limit).unwrap(), 0);
+    store
+        .lock()
+        .execute("UPDATE arrivals SET updated_at = 0", [])
+        .unwrap();
+    assert_eq!(store.purge_unsent_guests(limit).unwrap(), 2);
+    for (id, expected) in [
+        (draft, true),
+        (failed, true),
+        (on_limit, false),
+        (uncertain, false),
+    ] {
+        let arrival = store.arrival(id).unwrap().unwrap();
+        assert_eq!(arrival.is_anonymized(), expected);
+        assert_eq!(arrival.guest_count(), 2);
+    }
+    assert_eq!(store.purge_unsent_guests(limit).unwrap(), 0);
+
+    store
+        .lock()
+        .execute("UPDATE arrivals SET updated_at = 0", [])
+        .unwrap();
+    store
+        .mark_arrival(uncertain, ArrivalStatus::Draft, None)
+        .unwrap();
+    assert_eq!(store.purge_unsent_guests(limit).unwrap(), 0);
 }
 
 /// I byte non devono sopravvivere né nel database né nel WAL.

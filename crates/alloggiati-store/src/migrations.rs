@@ -52,8 +52,11 @@ CREATE TABLE events (
 CREATE INDEX events_by_kind ON events(kind, id);
 ";
 
+// Ultima modifica: 0 per gli arrivi precedenti, per cui vale la data di arrivo.
+const V2: &str = "ALTER TABLE arrivals ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;";
+
 pub(crate) fn migrations() -> Migrations<'static> {
-    Migrations::new(vec![M::up(V1)])
+    Migrations::new(vec![M::up(V1), M::up(V2)])
 }
 
 #[cfg(test)]

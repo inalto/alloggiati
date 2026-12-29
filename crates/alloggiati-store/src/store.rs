@@ -10,8 +10,8 @@ use std::{
 
 use jiff::{Timestamp, ToSpan, civil::Date};
 use rusqlite::{
-    Connection, ErrorCode, OptionalExtension, Row, ToSql, TransactionBehavior, named_params,
-    params, params_from_iter,
+    Connection, ErrorCode, OptionalExtension, Params, Row, ToSql, TransactionBehavior,
+    named_params, params, params_from_iter,
 };
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -219,13 +219,13 @@ impl Store {
             "UPDATE arrivals SET account_id = :account, apartment_id = :apartment,
                 guests_json = :guests, arrival_date = :date, status = :status,
                 created_at = :created, sent_at = :sent, outcome_json = :outcome,
-                anonymized = :anonymized
+                anonymized = :anonymized, updated_at = :updated
              WHERE id = :id RETURNING id"
         } else {
             "INSERT INTO arrivals (id, account_id, apartment_id, guests_json, arrival_date,
-                status, created_at, sent_at, outcome_json, anonymized)
+                status, created_at, sent_at, outcome_json, anonymized, updated_at)
              VALUES (:id, :account, :apartment, :guests, :date, :status, :created, :sent,
-                :outcome, :anonymized) RETURNING id"
+                :outcome, :anonymized, :updated) RETURNING id"
         };
         conn.query_row(
             sql,
@@ -240,6 +240,7 @@ impl Store {
                 ":sent": arrival.sent_at.map(SqlTimestamp),
                 ":outcome": arrival.outcome_json,
                 ":anonymized": is_anonymized(&arrival.guests_json),
+                ":updated": SqlTimestamp(Timestamp::now()),
             },
             |row| row.get(0),
         )
@@ -350,8 +351,9 @@ impl Store {
             }
         };
         tx.execute(
-            "UPDATE arrivals SET status = ?2, outcome_json = ?3, sent_at = ?4 WHERE id = ?1",
-            params![id, status, outcome, sent_at],
+            "UPDATE arrivals SET status = ?2, outcome_json = ?3, sent_at = ?4, updated_at = ?5
+             WHERE id = ?1",
+            params![id, status, outcome, sent_at, SqlTimestamp(Timestamp::now())],
         )?;
         tx.commit()?;
         Ok(())
@@ -368,23 +370,44 @@ impl Store {
     pub fn purge_guest_data(&self, sent_before: Date) -> Result<usize> {
         let cutoff = SqlTimestamp(day_start(sent_before)?);
         let still_sendable = SqlDate(sent_before.checked_sub(1.day())?);
+        self.anonymize_where(
+            "sent_at < ?1 AND (status = ?2 OR (status = ?3 AND arrival_date < ?4))",
+            params![
+                cutoff,
+                ArrivalStatus::Sent,
+                ArrivalStatus::PartiallySent,
+                still_sendable
+            ],
+        )
+    }
+
+    /// Cancella i dati degli ospiti dalle bozze e dagli arrivi rifiutati con data di
+    /// arrivo prima di `arrival_before` e non più modificati da allora. Restituisce
+    /// quanti ne ha trattati.
+    ///
+    /// Il servizio accetta solo arrivi di oggi e di ieri: chi chiama deve passare una
+    /// data oltre quel termine. Quelli `Uncertain` restano: potrebbero essere partiti.
+    pub fn purge_unsent_guests(&self, arrival_before: Date) -> Result<usize> {
+        self.anonymize_where(
+            "arrival_date < ?1 AND updated_at < ?2 AND status IN (?3, ?4)",
+            params![
+                SqlDate(arrival_before),
+                SqlTimestamp(day_start(arrival_before)?),
+                ArrivalStatus::Draft,
+                ArrivalStatus::Failed
+            ],
+        )
+    }
+
+    /// `condition` è sempre una costante di questo file, mai testo esterno.
+    fn anonymize_where(&self, condition: &str, params: impl Params) -> Result<usize> {
         let mut conn = self.lock();
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let expired: Vec<(i64, String)> = tx
-            .prepare(
-                "SELECT id, guests_json FROM arrivals
-                 WHERE anonymized = 0 AND sent_at < ?1
-                   AND (status = ?2 OR (status = ?3 AND arrival_date < ?4))",
-            )?
-            .query_map(
-                params![
-                    cutoff,
-                    ArrivalStatus::Sent,
-                    ArrivalStatus::PartiallySent,
-                    still_sendable
-                ],
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )?
+            .prepare(&format!(
+                "SELECT id, guests_json FROM arrivals WHERE anonymized = 0 AND {condition}"
+            ))?
+            .query_map(params, |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
         for (id, guests) in &expired {
             tx.execute(
