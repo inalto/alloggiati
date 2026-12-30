@@ -51,7 +51,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-api"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alloggiati-http",
  "base64 0.22.1",
@@ -66,7 +66,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alloggiati-api",
  "alloggiati-docscan",
@@ -85,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-docscan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alloggiati-http",
  "async-trait",
@@ -104,7 +104,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jiff",
  "serde",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-gui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alloggiati-api",
  "alloggiati-app",
@@ -143,7 +143,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-http"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "reqwest",
  "webpki-root-certs",
@@ -151,7 +151,7 @@ dependencies = [
 
 [[package]]
 name = "alloggiati-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "android-native-keyring-store",
  "apple-native-keyring-store",
