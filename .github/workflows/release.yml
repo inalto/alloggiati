@@ -93,13 +93,42 @@ jobs:
         working-directory: apps/alloggiati
         run: npm ci
 
+      # Con i segreti Apple l'app è firmata con il certificato Developer ID e
+      # notarizzata; senza, resta firmata solo "ad hoc" e macOS la blocca al primo avvio.
+      - name: Firma e notarizzazione Apple
+        if: startsWith(matrix.os, 'macos')
+        env:
+          CERTIFICATO: ${{ secrets.APPLE_CERTIFICATE }}
+          PASSWORD_CERTIFICATO: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITA: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          CHIAVE_API_ID: ${{ secrets.APPLE_API_KEY }}
+          CHIAVE_API_EMITTENTE: ${{ secrets.APPLE_API_ISSUER }}
+          CHIAVE_API_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -z "$CERTIFICATO" ]; then
+            echo "Nessun certificato Apple: firma ad hoc, senza notarizzazione"
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          for nome in PASSWORD_CERTIFICATO IDENTITA CHIAVE_API_ID CHIAVE_API_EMITTENTE CHIAVE_API_P8; do
+            test -n "${!nome}" || { echo "Con APPLE_CERTIFICATE servono tutti i segreti Apple: manca quello di $nome"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/apple"
+          printf '%s\n' "$CHIAVE_API_P8" > "$RUNNER_TEMP/apple/AuthKey.p8"
+          {
+            echo "APPLE_CERTIFICATE=$(printf '%s' "$CERTIFICATO" | tr -d '[:space:]')"
+            echo "APPLE_CERTIFICATE_PASSWORD=$PASSWORD_CERTIFICATO"
+            echo "APPLE_SIGNING_IDENTITY=$IDENTITA"
+            echo "APPLE_API_KEY=$CHIAVE_API_ID"
+            echo "APPLE_API_ISSUER=$CHIAVE_API_EMITTENTE"
+            echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/apple/AuthKey.p8"
+          } >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
-          # Senza certificato Apple l'app è firmata solo "ad hoc".
-          APPLE_SIGNING_IDENTITY: ${{ startsWith(matrix.os, 'macos') && '-' || '' }}
         with:
           projectPath: apps/alloggiati
           tagName: v__VERSION__
@@ -109,6 +138,15 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      - name: Controlla la notarizzazione
+        if: startsWith(matrix.os, 'macos') && env.APPLE_API_KEY_PATH != ''
+        run: |
+          APP="$(find apps/alloggiati/src-tauri/target -type d -path '*bundle/macos/*.app' -prune | head -n 1)"
+          test -n "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          xcrun stapler validate "$APP"
+          spctl --assess --type execute --verbose "$APP"
 
       - name: Segna la release come ultima
         shell: bash
