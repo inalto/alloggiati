@@ -9,7 +9,7 @@
     "build": "npm run check && vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "node --test \"src/**/*.test.ts\"",
-    "tauri": "cargo tauri"
+    "tauri": "tauri"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
