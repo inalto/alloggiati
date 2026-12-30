@@ -8,7 +8,7 @@ use serde::Serialize;
 pub type UiResult<T> = Result<T, UiError>;
 
 /// Le categorie di [`AppError::kind`] più quelle dei soli comandi:
-/// `modelsMissing`, `ocrDisabled`, `ocr`, `image`, `busy`, `unsupported`.
+/// `modelsMissing`, `ocrDisabled`, `ocr`, `image`, `busy`, `unsupported`, `update`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UiError {

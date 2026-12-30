@@ -14,12 +14,13 @@ use tauri::{
 use crate::{
     backend::Backend,
     background::{self, AccountSync, BackgroundReport},
-    notifier,
+    notifier, updates,
 };
 
 /// Argomento dell'avvio automatico: parte nell'area di notifica, senza finestra.
 pub const HIDDEN_ARG: &str = "--hidden";
-const MAIN_WINDOW: &str = "main";
+pub const MAIN_WINDOW: &str = "main";
+const TRAY: &str = "main";
 /// Lascia finire l'avvio, e la connessione di rete dopo l'accensione.
 const FIRST_RUN: Duration = Duration::from_secs(20);
 /// Un controllo frequente dell'orologio regge sospensione e cambio dell'ora.
@@ -34,16 +35,19 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
         tracing::warn!(%error, "icona nell'area di notifica non disponibile");
     }
     app.manage(TrayAvailable(AtomicBool::new(tray.is_ok())));
-    if tray.is_err() || !std::env::args().any(|arg| arg == HIDDEN_ARG) {
+    let reopen = updates::take_reopen(app);
+    if reopen || tray.is_err() || !std::env::args().any(|arg| arg == HIDDEN_ARG) {
         show_window(app);
     }
     let handle = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(FIRST_RUN).await;
+        let mut last_update_check = None;
         loop {
             if let Err(error) = background::run_due(&handle).await {
                 tracing::warn!(kind = error.kind, "attività periodiche non riuscite");
             }
+            updates::check_if_due(&handle, &mut last_update_check).await;
             tokio::time::sleep(INTERVAL).await;
         }
     });
@@ -59,6 +63,15 @@ pub fn show_window<R: Runtime>(app: &AppHandle<R>) {
         .and_then(|()| window.set_focus());
     if let Err(error) = shown {
         tracing::warn!(%error, "finestra non mostrata");
+    }
+}
+
+/// Nascosta e non eliminata, così può tornare se l'aggiornamento non parte.
+pub fn set_tray_visible<R: Runtime>(app: &AppHandle<R>, visible: bool) {
+    if let Some(tray) = app.tray_by_id(TRAY)
+        && let Err(error) = tray.set_visible(visible)
+    {
+        tracing::warn!(%error, visible, "icona nell'area di notifica non aggiornata");
     }
 }
 
@@ -80,7 +93,7 @@ fn create_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Esci", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &sync, &separator, &quit])?;
-    let mut tray = TrayIconBuilder::with_id("main")
+    let mut tray = TrayIconBuilder::with_id(TRAY)
         .tooltip("Alloggiati")
         .menu(&menu)
         .show_menu_on_left_click(false)

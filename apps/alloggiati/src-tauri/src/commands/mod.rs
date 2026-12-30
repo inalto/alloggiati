@@ -9,6 +9,7 @@ mod system;
 mod tables;
 #[cfg(test)]
 mod tests;
+mod updates;
 
 use tauri::{Runtime, ipc::Invoke};
 
@@ -56,5 +57,8 @@ pub fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'stat
         system::run_due_tasks,
         system::notifications_permitted,
         system::request_notifications,
+        updates::update_check,
+        updates::update_install,
+        updates::open_downloads,
     ]
 }

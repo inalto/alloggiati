@@ -1,5 +1,6 @@
 // `npm test`: funzioni pure, con il test runner di Node.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { addDays, formatDay, maskDate, parseDate } from "./format.ts";
 import {
@@ -15,6 +16,7 @@ import {
 } from "./guests.ts";
 import { remoteHost } from "./ollama.ts";
 import { ITALY, type GuestDraft, type Place } from "./types.ts";
+import { installStep, percent } from "./updates.ts";
 
 const none = { value: null, confidence: "guess", source: "ocr" } as const;
 const got = <T>(value: T) => ({ value, confidence: "verified", source: "mrz" }) as const;
@@ -193,4 +195,29 @@ test("solo questo computer è locale per Ollama", () => {
   assert.equal(remoteHost("http://192.168.1.20:11434"), "192.168.1.20");
   assert.equal(remoteHost("https://127.0.0.1.example.com"), "127.0.0.1.example.com");
   assert.equal(remoteHost("http://localhost@example.com"), "example.com");
+});
+
+test("avanzamento dell'aggiornamento", () => {
+  assert.equal(percent(null), null);
+  assert.equal(percent({ downloaded: 10, total: null }), null);
+  assert.equal(percent({ downloaded: 0, total: 200 }), 0);
+  // 100 solo quando lo scaricamento è davvero finito.
+  assert.equal(percent({ downloaded: 1999, total: 2000 }), 99);
+  assert.equal(percent({ downloaded: 2000, total: 2000 }), 100);
+  assert.match(installStep(null), /^Scaricamento/);
+  assert.match(installStep({ downloaded: 5, total: 5 }), /^Installazione/);
+});
+
+test("stessi comandi in Rust, api.ts e mock.ts", () => {
+  const names = (path: string, pattern: RegExp) => {
+    const text = readFileSync(new URL(path, import.meta.url), "utf8");
+    return [...new Set(Array.from(text.matchAll(pattern), (match) => match[1]))].sort();
+  };
+  const rust = names("../../src-tauri/src/commands/mod.rs", /^ {8}\w+::(\w+),/gm);
+  assert.ok(rust.includes("update_check"));
+  assert.deepEqual(names("./api.ts", /\bcall<.+>\(\s*"(\w+)"/g), rust);
+  const mock = readFileSync(new URL("./mock.ts", import.meta.url), "utf8");
+  const start = mock.indexOf("const commands:");
+  const table = mock.slice(start, mock.indexOf("\n}", start));
+  assert.deepEqual(Array.from(table.matchAll(/^ {2}(\w+):/gm), (match) => match[1]).sort(), rust);
 });

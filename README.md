@@ -72,12 +72,14 @@ npm install
 npm run dev:mock     # solo interfaccia nel browser, con dati finti: http://localhost:1420
 cargo tauri dev      # app vera, con archivio e portachiavi veri
 npm run build        # controllo dei tipi e interfaccia in dist/
-cargo tauri build    # programma e installatori per il sistema in uso
+cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'    # programma e installatori per il sistema in uso
 ```
+
+Gli installatori pubblicati si costruiscono con `cargo tauri build` senza opzioni, che richiede la nostra chiave di firma: vedi "Rilasci e aggiornamenti" in [`apps/alloggiati/README.md`](apps/alloggiati/README.md#rilasci-e-aggiornamenti). Su Windows il comando qui sopra va dato da Git Bash.
 
 | Sistema | Preparazione | Compilazione |
 |---|---|---|
-| Windows, macOS, Linux | [prerequisiti di Tauri](https://v2.tauri.app/start/prerequisites/) | `cargo tauri build` |
+| Windows, macOS, Linux | [prerequisiti di Tauri](https://v2.tauri.app/start/prerequisites/) | `cargo tauri build`, con l'opzione qui sopra se non si ha la chiave |
 | Android | SDK e NDK, `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`, poi `cargo tauri android init` | `cargo tauri android build --apk` |
 | iOS | un Mac con Xcode, poi `cargo tauri ios init` | `cargo tauri ios build` |
 

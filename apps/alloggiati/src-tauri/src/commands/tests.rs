@@ -324,6 +324,20 @@ fn draft_goes_from_input_to_detail_and_submission_error() {
 }
 
 #[test]
+fn nothing_is_sent_while_the_app_is_being_replaced() {
+    let ui = Ui::in_memory();
+    let backend = ui.app.state::<Backend>();
+    let submit = || {
+        let args = json!({"arrivalId": 1, "mode": "testThenSend"});
+        ui.call("submit_arrival", args).unwrap_err()["kind"].clone()
+    };
+    let installing = tauri::async_runtime::block_on(backend.submissions.write());
+    assert_eq!(submit(), "busy");
+    drop(installing);
+    assert_eq!(submit(), "notFound");
+}
+
+#[test]
 fn tables_are_searchable() {
     let ui = Ui::in_memory();
     let found = ui

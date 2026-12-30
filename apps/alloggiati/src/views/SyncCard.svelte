@@ -72,7 +72,12 @@
   <Notice tone="bad" title="Scaricamento delle ricevute sospeso">
     <p>Il portale ha rifiutato le credenziali. Aggiorna password e WSKEY per riprendere.</p>
     {#snippet actions()}
-      <button class="btn" type="button" onclick={() => nav.go({ view: "account", id: accountId })}>
+      <button
+        class="btn"
+        type="button"
+        disabled={nav.locked}
+        onclick={() => nav.go({ view: "account", id: accountId })}
+      >
         Aggiorna le credenziali
       </button>
     {/snippet}

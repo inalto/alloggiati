@@ -7,7 +7,7 @@ use alloggiati_app::{App, AppError, Notifier};
 use alloggiati_docscan::OcrsEngine;
 use alloggiati_store::{Store, secrets};
 use tauri::{AppHandle, Manager, Runtime};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, RwLock};
 
 use crate::{
     error::{UiError, UiResult},
@@ -28,6 +28,11 @@ pub struct Backend {
     pub sync: Mutex<()>,
     /// Rende atomico il leggi-modifica-scrivi delle impostazioni.
     pub settings: Mutex<()>,
+    /// In lettura durante un invio; in scrittura mentre l'aggiornamento chiude l'app.
+    pub submissions: RwLock<()>,
+    /// Un solo aggiornamento dell'app alla volta.
+    #[cfg(desktop)]
+    pub update: Mutex<()>,
 }
 
 impl Backend {
@@ -39,6 +44,9 @@ impl Backend {
             due_tasks: Mutex::default(),
             sync: Mutex::default(),
             settings: Mutex::default(),
+            submissions: RwLock::default(),
+            #[cfg(desktop)]
+            update: Mutex::default(),
         }
     }
 

@@ -151,12 +151,14 @@ fn settings_default_round_trip_and_forward_compatibility() {
     assert_eq!(defaults, Settings::default());
     assert_eq!(defaults.sync_hour, 9);
     assert!(defaults.purge_after_receipt);
+    assert!(defaults.check_updates);
 
     let custom = Settings {
         receipts_dir: Some("ricevute".into()),
         sync_hour: 23,
         ntfy_topic: Some("t".into()),
         purge_after_receipt: false,
+        check_updates: false,
         ..Settings::default()
     };
     store.save_settings(&custom).unwrap();

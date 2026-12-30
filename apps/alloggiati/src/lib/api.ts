@@ -36,6 +36,8 @@ import type {
   SubmitReport,
   SyncStatus,
   UiError,
+  UpdateInfo,
+  UpdateProgress,
 } from "./types";
 
 export * from "./types";
@@ -228,6 +230,20 @@ export const notificationsPermitted = () => call<boolean>("notifications_permitt
 /** Mostra la richiesta di sistema se serve; `false` se negato. */
 export const requestNotifications = () => call<boolean>("request_notifications");
 
+// --- aggiornamento dell'app ------------------------------------------------
+
+/** `null` se la versione in uso è la più recente, e sempre sul telefono. */
+export const updateCheck = () => call<UpdateInfo | null>("update_check");
+
+/**
+ * Solo computer. Scarica, installa e riavvia: se riesce l'app si chiude e la risposta non
+ * arriva. L'avanzamento arriva a `onUpdateProgress`.
+ */
+export const updateInstall = () => call<null>("update_install");
+
+/** Apre nel browser la pagina dell'ultima versione. */
+export const openDownloads = () => call<null>("open_downloads");
+
 // --- eventi ----------------------------------------------------------------
 
 /** Restituisce la funzione per smettere di ascoltare. */
@@ -237,6 +253,13 @@ export const onOcrProgress = (handler: (progress: OcrProgress) => void) =>
 /** Dopo ogni sincronizzazione, anche dal menu di sistema, e a ogni nuovo promemoria notificato. */
 export const onBackgroundUpdated = (handler: (report: BackgroundReport) => void) =>
   on("background-updated", handler);
+
+/** Il controllo automatico ha trovato una versione nuova. */
+export const onUpdateAvailable = (handler: (info: UpdateInfo) => void) =>
+  on("update-available", handler);
+
+export const onUpdateProgress = (handler: (progress: UpdateProgress) => void) =>
+  on("update-progress", handler);
 
 // --- immagini --------------------------------------------------------------
 

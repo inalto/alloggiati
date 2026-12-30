@@ -61,13 +61,27 @@ pub async fn app_info<R: Runtime>(
 /// far aprire altro.
 #[tauri::command]
 pub async fn open_portal<R: Runtime>(handle: AppHandle<R>) -> UiResult<()> {
+    open_page(
+        handle,
+        PORTAL_URL,
+        "Browser non disponibile: apri il portale a mano",
+    )
+    .await
+}
+
+/// Solo indirizzi scritti nel codice.
+pub async fn open_page<R: Runtime>(
+    handle: AppHandle<R>,
+    url: &'static str,
+    unavailable: &'static str,
+) -> UiResult<()> {
     use tauri_plugin_opener::OpenerExt;
 
     blocking(move || {
         handle
             .opener()
-            .open_url(PORTAL_URL, None::<&str>)
-            .map_err(|_| UiError::new("io", "Browser non disponibile: apri il portale a mano"))
+            .open_url(url, None::<&str>)
+            .map_err(|_| UiError::new("io", unavailable))
     })
     .await
 }

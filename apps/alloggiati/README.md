@@ -12,7 +12,7 @@ npm run dev:mock        # solo interfaccia nel browser, con dati finti: http://l
 npm test                # funzioni pure (date, schedina, lettura)
 npm run build           # controllo dei tipi e build in dist/
 cargo tauri dev         # app vera
-cargo tauri build       # installatori
+cargo tauri build       # installatori: serve la chiave, vedi "Rilasci e aggiornamenti"
 ```
 
 In `src-tauri/`: `cargo test` e `cargo clippy --all-targets -- -D warnings`. Serve `dist/`, quindi prima `npm run build`.
@@ -62,6 +62,32 @@ Le credenziali restano comunque nella voce `it.inalto.alloggiati` del portachiav
 - Le attività periodiche partono 20 secondi dopo l'avvio e poi ogni 15 minuti.
 - L'avvio automatico usa `--hidden`. Attivarlo solo dall'app installata: registra il percorso dell'eseguibile in uso.
 - Su Windows le notifiche funzionano correttamente solo con l'app installata.
+
+## Rilasci e aggiornamenti
+
+Su Windows, macOS e Linux l'app si aggiorna dalle release di `github.com/inalto/alloggiati`, con `tauri-plugin-updater`. Il codice è in `src-tauri/src/updates.rs`; sul telefono non c'è.
+
+- **Controllo.** Legge `latest.json` dell'ultima release: poco dopo l'avvio, poi una volta al giorno, se l'impostazione "Cerca aggiornamenti automaticamente" è attiva. A mano da Impostazioni > Informazioni. Con `cargo tauri dev` il controllo automatico non parte.
+- **Avviso.** Nella Home; se la finestra è nascosta anche una notifica, una sola per versione.
+- **Installazione.** Solo su richiesta. Non parte durante un invio o una sincronizzazione, e mentre l'app si sostituisce gli invii sono rifiutati. Poi l'app si riavvia.
+- **Linux.** Si aggiorna da sola solo l'AppImage. Con gli altri pacchetti l'app apre la pagina dei download.
+
+`latest.json` deve essere tra i file della release, con `version`, `notes`, `pub_date` e, per ogni piattaforma (`windows-x86_64`, `darwin-aarch64`, `darwin-x86_64`, `linux-x86_64`), `url` e `signature`, cioè il contenuto del file `.sig`. Bozze e pre-release non vengono viste. La versione da aumentare è quella di `src-tauri/tauri.conf.json`.
+
+### Chiavi
+
+Ogni pacchetto è firmato e l'app rifiuta quelli non firmati con la nostra chiave. Rifiuta anche quelli la cui firma non riporta la versione dichiarata in `latest.json` (`requireSignedVersion`): serve una tauri-cli che la scriva nella firma, come la 2.13.1.
+
+- La chiave **pubblica** è in `src-tauri/tauri.conf.json`, `plugins.updater.pubkey`.
+- La chiave **privata** sta fuori dal repository: in `~/.tauri/alloggiati.key` e su GitHub nel segreto `TAURI_SIGNING_PRIVATE_KEY`. Tenerne una copia al sicuro: se si perde, le app già installate non accettano più aggiornamenti e vanno reinstallate a mano.
+
+Per costruire gli installatori sul proprio computer serve la chiave privata:
+
+```sh
+TAURI_SIGNING_PRIVATE_KEY=~/.tauri/alloggiati.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD= cargo tauri build
+```
+
+Accanto a ogni pacchetto compare il file `.sig`. Senza chiave si può provare con `--no-bundle`, oppure con `--config '{"bundle":{"createUpdaterArtifacts":false}}'`, che non crea i file per l'aggiornamento.
 
 ## Android (da fare)
 

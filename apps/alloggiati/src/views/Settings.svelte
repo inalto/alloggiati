@@ -28,6 +28,7 @@
   import { nav } from "../lib/nav.svelte";
   import { isPlainHttp, remoteHost } from "../lib/ollama";
   import { ui } from "../lib/ui.svelte";
+  import UpdateSettings from "./UpdateSettings.svelte";
 
   const EVENTS = 30;
   const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
@@ -151,7 +152,12 @@
     <ul class="rows">
       {#each app.accounts as account (account.id)}
         <li>
-          <button type="button" class="row" onclick={() => nav.go({ view: "account", id: account.id })}>
+          <button
+            type="button"
+            class="row"
+            disabled={nav.locked}
+            onclick={() => nav.go({ view: "account", id: account.id })}
+          >
             <span class="row-main">
               <span class="row-title">{account.label}</span>
               <span class="small muted">
@@ -163,7 +169,12 @@
         </li>
       {/each}
       <li>
-        <button type="button" class="row add" onclick={() => nav.go({ view: "account", id: 0 })}>
+        <button
+          type="button"
+          class="row add"
+          disabled={nav.locked}
+          onclick={() => nav.go({ view: "account", id: 0 })}
+        >
           <Icon name="plus" />Aggiungi un account
         </button>
       </li>
@@ -366,6 +377,7 @@
   <section class="section" aria-labelledby="info-title">
     <h2 id="info-title">Informazioni</h2>
     <div class="card">
+      {#if !app.mobile}<UpdateSettings />{/if}
       <details>
         <summary>Registro attività</summary>
         {#if events.data?.length}
@@ -385,9 +397,11 @@
           <p class="muted">{events.error?.message ?? "Nessuna attività registrata."}</p>
         {/if}
       </details>
-      <p class="small muted break">
-        Versione {app.info?.version}{#if !app.mobile && app.info?.dataDir}<br />Dati: {app.info.dataDir}{/if}
-      </p>
+      {#if app.mobile}
+        <p class="small muted">Versione {app.info?.version}</p>
+      {:else if app.info?.dataDir}
+        <p class="small muted break">Dati: {app.info.dataDir}</p>
+      {/if}
       <address class="maker">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset={logoLight} />

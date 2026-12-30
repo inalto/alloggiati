@@ -5,6 +5,10 @@
  * Per provare i casi particolari, nel cognome del primo ospite:
  * `SCARTATO` riga rifiutata in verifica, `PARZIALE` invio parziale,
  * `INCERTO` esito sconosciuto, `RETE` servizio irraggiungibile.
+ *
+ * Per l'aggiornamento dell'app, `localStorage["mock-update"]` prima di ricaricare:
+ * `available` c'è una versione nuova, `manual` da scaricare a mano, `broken` c'è ma non si
+ * installa, `offline` controllo non riuscito. Altrimenti l'app è aggiornata.
  */
 import type {
   Account,
@@ -36,6 +40,8 @@ import type {
   SubmitReport,
   SyncStatus,
   UiError,
+  UpdateInfo,
+  UpdateProgress,
 } from "./types";
 import { ITALY } from "./types";
 
@@ -136,6 +142,7 @@ let settings: Settings = {
   ollamaUrl: "http://localhost:11434",
   ollamaModel: "qwen3.5:2b",
   purgeAfterReceipt: true,
+  checkUpdates: true,
 };
 
 const guest = (fields: Partial<GuestInput>): GuestInput => ({
@@ -291,11 +298,14 @@ const listeners = new Map<string, Set<(payload: unknown) => void>>();
 export function mockListen(event: string, handler: (payload: unknown) => void): () => void {
   const handlers = listeners.get(event) ?? new Set();
   listeners.set(event, handlers.add(handler));
+  if (event === "update-available") void automaticUpdateCheck();
   return () => handlers.delete(handler);
 }
 
 function emit(event: "ocr-models-progress", payload: OcrProgress): void;
 function emit(event: "background-updated", payload: BackgroundReport): void;
+function emit(event: "update-available", payload: UpdateInfo): void;
+function emit(event: "update-progress", payload: UpdateProgress): void;
 function emit(event: string, payload: unknown) {
   for (const handler of listeners.get(event) ?? []) handler(clone(payload));
 }
@@ -553,6 +563,49 @@ async function downloadModels() {
   return null;
 }
 
+const UPDATE_KEY = "mock-update";
+const VERSION = "0.1.0-mock";
+
+async function checkUpdate(): Promise<UpdateInfo | null> {
+  await wait(900);
+  const scenario = localStorage.getItem(UPDATE_KEY);
+  if (scenario === "offline")
+    fail(
+      "network",
+      "Impossibile raggiungere la pagina delle versioni: controlla la connessione e riprova",
+    );
+  if (scenario !== "available" && scenario !== "manual" && scenario !== "broken") return null;
+  return {
+    version: "0.2.0",
+    currentVersion: VERSION,
+    // Con dei tag, che devono restare testo.
+    notes: "Lettura dei documenti più precisa.\n<b>Corretto</b> l'orario dei promemoria.",
+    date: `${day(-1)}T09:00:00Z`,
+    canInstall: scenario !== "manual",
+  };
+}
+
+async function automaticUpdateCheck() {
+  if (!settings.checkUpdates) return;
+  const info = await checkUpdate().catch(() => null);
+  if (info) emit("update-available", info);
+}
+
+async function installUpdate() {
+  const total = 14_200_000;
+  for (let step = 0; step <= 20; step++) {
+    emit("update-progress", { downloaded: (total * step) / 20, total });
+    await wait(150);
+  }
+  await wait(900);
+  if (localStorage.getItem(UPDATE_KEY) === "broken")
+    fail("update", "La firma dell'aggiornamento non è valida: non è stato installato nulla");
+  // Come il riavvio vero, sulla versione nuova.
+  localStorage.removeItem(UPDATE_KEY);
+  location.reload();
+  return null;
+}
+
 function search(query: string, kind?: PlaceKind, limit = 20): Place[] {
   const text = query.trim().toUpperCase();
   if (!text) return [];
@@ -744,7 +797,7 @@ const commands: Record<string, (args: Args) => unknown> = {
     return false;
   },
   app_info: (): AppInfo => ({
-    version: "0.1.0-mock",
+    version: VERSION,
     platform: "windows",
     mobile: window.matchMedia("(max-width: 640px)").matches,
     today: day(),
@@ -760,6 +813,9 @@ const commands: Record<string, (args: Args) => unknown> = {
   run_due_tasks: (): BackgroundReport => ({ syncs: [], reminders: [], purged: 0 }),
   notifications_permitted: () => notifications,
   request_notifications: () => (notifications = true),
+  update_check: checkUpdate,
+  update_install: installUpdate,
+  open_downloads: () => null,
 };
 
 export async function mockInvoke(command: string, args: unknown = {}): Promise<unknown> {

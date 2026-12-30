@@ -38,4 +38,15 @@
     max-width: 42rem;
     margin: 0 auto;
   }
+
+  @media (min-width: 900px) {
+    footer {
+      padding-inline: 2rem;
+    }
+
+    footer > div {
+      max-width: 44rem;
+      margin: 0;
+    }
+  }
 </style>

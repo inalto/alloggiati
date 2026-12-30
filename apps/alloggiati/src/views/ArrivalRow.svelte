@@ -28,7 +28,7 @@
   }
 </script>
 
-<button type="button" class="row" onclick={open}>
+<button type="button" class="row" disabled={nav.locked} onclick={open}>
   <span class="row-main">
     <span class={["row-title", { muted: arrival.anonymized }]}>{title}</span>
     <span class="small muted">Arrivo: {formatDay(arrival.arrivalDate, app.today)}</span>

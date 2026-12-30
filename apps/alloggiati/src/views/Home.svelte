@@ -7,9 +7,11 @@
   } from "../lib/api";
   import Icon from "../components/Icon.svelte";
   import Notice from "../components/Notice.svelte";
+  import UpdateActions from "../components/UpdateActions.svelte";
   import { app } from "../lib/app.svelte";
   import { Loader } from "../lib/loader.svelte";
   import { nav } from "../lib/nav.svelte";
+  import { updates } from "../lib/updates.svelte";
   import AccountSwitcher from "./AccountSwitcher.svelte";
   import ArrivalRow from "./ArrivalRow.svelte";
   import SyncCard from "./SyncCard.svelte";
@@ -34,6 +36,14 @@
     });
   });
 
+  let heading: HTMLElement | undefined = $state();
+
+  /** L'avviso sparisce con il pulsante che aveva il focus. */
+  function postpone() {
+    updates.postpone();
+    heading?.focus();
+  }
+
   function open(reminder: Reminder) {
     app.selectAccount(reminder.accountId);
     if (reminder.arrivalId === null) nav.tab({ view: "receipts" });
@@ -44,17 +54,27 @@
 
 <div class="page">
   <header class="page-head">
-    <h1 tabindex="-1">{app.accounts.length > 1 ? "Alloggiati" : (app.account?.label ?? "Alloggiati")}</h1>
+    <h1 bind:this={heading} tabindex="-1">{app.accounts.length > 1 ? "Alloggiati" : (app.account?.label ?? "Alloggiati")}</h1>
     <AccountSwitcher />
   </header>
 
-  <button type="button" class="new" onclick={() => nav.startCheckin()}>
+  <button type="button" class="new" disabled={nav.locked} onclick={() => nav.startCheckin()}>
     <span class="plus"><Icon name="plus" size={32} /></span>
     <span>
       <strong>Nuovo arrivo</strong>
       <small>Fotografa il documento e invia</small>
     </span>
   </button>
+
+  {#if !app.mobile}
+    {const news = $derived(updates.inHome && updates.info ? `È disponibile la versione ${updates.info.version}` : "")}
+    <p class="sr-only" role="status">{news}</p>
+    {#if news}
+      <Notice title={news}>
+        <UpdateActions onlater={postpone} />
+      </Notice>
+    {/if}
+  {/if}
 
   {#if todo.error}
     <Notice tone="bad" title={todo.error.message} live>
@@ -70,7 +90,7 @@
       <ul class="rows">
         {#each todo.data.reminders as reminder (reminder.key)}
           <li>
-            <button type="button" class="row" onclick={() => open(reminder)}>
+            <button type="button" class="row" disabled={nav.locked} onclick={() => open(reminder)}>
               <span class="alert"><Icon name="alert" /></span>
               <span class="row-main">
                 <span>{reminder.message}</span>
@@ -95,7 +115,12 @@
         {/each}
       </ul>
       {#if todo.data.drafts.length > MAX_DRAFTS}
-        <button type="button" class="btn plain" onclick={() => nav.tab({ view: "arrivals" })}>
+        <button
+          type="button"
+          class="btn plain"
+          disabled={nav.locked}
+          onclick={() => nav.tab({ view: "arrivals" })}
+        >
           Vedi tutti
         </button>
       {/if}
@@ -130,7 +155,12 @@
     box-shadow: var(--shadow);
   }
 
-  .new:hover {
+  .new:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .new:hover:not(:disabled) {
     background: var(--brand-strong);
   }
 

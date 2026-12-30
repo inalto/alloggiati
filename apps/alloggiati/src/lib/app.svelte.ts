@@ -5,6 +5,7 @@ import {
   getSettings,
   listAccounts,
   onBackgroundUpdated,
+  onUpdateAvailable,
   runDueTasks,
   saveSettings,
   toUiError,
@@ -15,6 +16,7 @@ import {
   type UiError,
 } from "./api";
 import { ui } from "./ui.svelte";
+import { updates } from "./updates.svelte";
 
 const ACCOUNT_KEY = "account";
 /** Per accorgersi della mezzanotte ad app aperta. */
@@ -79,6 +81,7 @@ class AppState {
 
   #listen() {
     onBackgroundUpdated(() => this.changed()).catch(() => undefined);
+    if (!this.mobile) onUpdateAvailable((info) => updates.found(info)).catch(() => undefined);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") this.#resume();
     });

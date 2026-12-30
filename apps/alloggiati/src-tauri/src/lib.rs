@@ -8,6 +8,8 @@ mod commands;
 mod desktop;
 mod error;
 mod notifier;
+#[cfg(desktop)]
+mod updates;
 
 use tauri::Manager;
 
@@ -39,6 +41,7 @@ pub fn start() -> bool {
             Some(vec![desktop::HIDDEN_ARG]),
         ))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(desktop::on_window_event);
 
     let built = builder

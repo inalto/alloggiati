@@ -221,6 +221,8 @@ pub struct Settings {
     /// Cancella i dati degli ospiti dopo il download della ricevuta, e quelli degli
     /// arrivi mai inviati quando non si possono più inviare.
     pub purge_after_receipt: bool,
+    /// Cerca una volta al giorno se c'è una versione nuova. Solo l'app per computer.
+    pub check_updates: bool,
 }
 
 impl Default for Settings {
@@ -238,6 +240,7 @@ impl Default for Settings {
             ollama_url: "http://localhost:11434".into(),
             ollama_model: "qwen3.5:2b".into(),
             purge_after_receipt: true,
+            check_updates: true,
         }
     }
 }

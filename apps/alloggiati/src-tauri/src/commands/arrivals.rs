@@ -204,6 +204,13 @@ pub async fn submit_arrival(
     arrival_id: i64,
     mode: SubmitMode,
 ) -> UiResult<SubmitReport> {
+    // Nulla parte se l'app sta per chiudersi per installare un aggiornamento.
+    let Ok(_submitting) = backend.submissions.try_read() else {
+        return Err(UiError::new(
+            "busy",
+            "L'app si sta aggiornando: invia dopo il riavvio",
+        ));
+    };
     Ok(backend.app()?.submit_arrival(arrival_id, mode).await?)
 }
 

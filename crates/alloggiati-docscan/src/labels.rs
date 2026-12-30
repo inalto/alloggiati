@@ -417,12 +417,7 @@ fn licence_field(lines: &[Line], tag: &str) -> Option<String> {
         let from = start + tag.len() + 1;
         // Sulla stessa riga può seguire un altro campo della serie 4.
         let end = (from..line.folded.len())
-            .find(|i| {
-                matches!(
-                    line.folded.get(*i..i + 3),
-                    Some([' ', '4', 'A'..='D'])
-                )
-            })
+            .find(|i| matches!(line.folded.get(*i..i + 3), Some([' ', '4', 'A'..='D'])))
             .unwrap_or(line.text.len());
         let value = tidy(&line.text.get(from..end)?.iter().collect::<String>());
         (!value.is_empty()).then_some(value)

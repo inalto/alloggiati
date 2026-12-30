@@ -45,6 +45,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": "all",
     "category": "Business",
     "publisher": "Martini Multimedia s.a.s.",
@@ -61,5 +62,15 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI1NzZFQ0NDNkY2RTFDRTYKUldUbUhHNXZ6T3gySmJyQUw1NzZLMitkVjNqSUZKd2N5eEFyWGVKSzY5YkYra3BlS3VXVGllTXkK",
+      "endpoints": ["https://github.com/inalto/alloggiati/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

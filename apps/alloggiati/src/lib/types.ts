@@ -44,7 +44,9 @@ export type ErrorKind =
   /** Foto non leggibile. */
   | "image"
   | "busy"
-  | "unsupported";
+  | "unsupported"
+  /** Nuova versione dell'app non leggibile, non firmata da noi o non installabile. */
+  | "update";
 
 export interface UiError {
   kind: ErrorKind;
@@ -102,6 +104,8 @@ export interface Settings {
   ollamaUrl: string;
   ollamaModel: string;
   purgeAfterReceipt: boolean;
+  /** Solo computer: cerca una volta al giorno se c'è una versione nuova. */
+  checkUpdates: boolean;
 }
 
 // --- tabelle ---------------------------------------------------------------
@@ -360,6 +364,24 @@ export interface OcrProgress {
   index: number;
   count: number;
   downloaded: number;
+  total: number | null;
+}
+
+// --- aggiornamento dell'app ------------------------------------------------
+
+export interface UpdateInfo {
+  version: string;
+  currentVersion: string;
+  /** Testo semplice: mai inserirlo come HTML. */
+  notes: string | null;
+  date: IsoTimestamp | null;
+  /** Falso se va scaricata a mano: proporre `openDownloads`. */
+  canInstall: boolean;
+}
+
+export interface UpdateProgress {
+  downloaded: number;
+  /** Uguale a `downloaded` quando resta solo da installare. */
   total: number | null;
 }
 
