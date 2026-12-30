@@ -1,0 +1,1 @@
+Alloggiati è un progetto indipendente realizzato da Martini Multimedia s.a.s. Non è un prodotto ufficiale né affiliato alla Polizia di Stato. [Codice](https://github.com/inalto/alloggiati) · [Download](https://github.com/inalto/alloggiati/releases/latest) · [Segnala un problema](https://github.com/inalto/alloggiati/issues)
