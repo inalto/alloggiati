@@ -250,11 +250,11 @@
   }
 
   @media (min-width: 900px) {
+    /* Stessa colonna della pagina sotto, che accanto al menu laterale parte da sinistra. */
     header {
       width: 100%;
-      max-width: 46rem;
-      margin-right: auto;
-      margin-left: auto;
+      max-width: 48rem;
+      padding-inline: 1.5rem;
     }
   }
 </style>

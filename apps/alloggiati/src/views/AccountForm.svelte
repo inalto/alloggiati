@@ -129,17 +129,19 @@
     value={password}
     oninput={(v) => (password = v)}
     error={missing.password}
-    placeholder={saved ? "Salvata: scrivi solo per cambiarla" : undefined}
+    hint={saved ? "Lascia vuoto per non cambiarla." : undefined}
+    placeholder={saved ? "Già salvata" : undefined}
   />
   <TextField
     id="account-wskey"
     label="WSKEY"
-    hint={'Sul portale: menu utente, "Chiave Web Service". Va rigenerata ogni volta che cambi la password.'}
+    hint={(saved ? "Lascia vuoto per non cambiarla. " : "") +
+      'Sul portale: menu utente, "Chiave Web Service". Va rigenerata ogni volta che cambi la password.'}
     secret
     value={wskey}
     oninput={(v) => (wskey = v)}
     error={missing.wskey}
-    placeholder={saved ? "Salvata: scrivi solo per cambiarla" : undefined}
+    placeholder={saved ? "Già salvata" : undefined}
   />
   <Segmented
     id="account-kind"
