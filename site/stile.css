@@ -265,9 +265,14 @@ footer { display: grid; gap: 2rem 4rem; padding-block: 2.5rem 3rem; font-size: 0
 @media (max-width: 35.99rem) {
   .passi .telefono, .funzione .telefono { max-width: none; padding-bottom: 0; border-bottom: 0; border-radius: 34px 34px 0 0; box-shadow: none; }
   .passi .telefono img, .funzione .telefono img { aspect-ratio: 600 / 840; object-fit: cover; object-position: top; border-radius: 14px 14px 0 0; }
-  .passi > li { border-bottom: 1px solid var(--line); }
+  /* La sfumatura fa capire che la schermata continua sotto il taglio. */
+  .passi .telefono::after, .funzione .telefono::after { content: ""; position: absolute; inset: auto -1px 0; height: 6rem; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
   .bottone { flex: 1 1 100%; }
   .testata ul { column-gap: 0.75rem; font-size: 0.9375rem; }
+}
+
+@media (max-width: 24rem) {
+  .testata ul { column-gap: 0.5rem; font-size: 0.875rem; }
 }
 
 @media (min-width: 36rem) {

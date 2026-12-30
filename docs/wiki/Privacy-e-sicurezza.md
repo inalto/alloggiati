@@ -1,6 +1,6 @@
 # Privacy e sicurezza
 
-In breve: **i dati degli ospiti vanno solo al portale Alloggiati Web**, quando premi **Verifica** o **Invia**. Non esiste un server di Alloggiati o di Martini Multimedia che li riceva.
+In breve: **i dati degli ospiti vanno solo al portale Alloggiati Web**, quando premi **Verifica** o **Invia**. L'unica eccezione è Ollama, una funzione avanzata spenta in partenza: se la attivi, le foto dei documenti vanno al computer che indichi. Non esiste un server di Alloggiati o di Martini Multimedia che li riceva.
 
 ## Che cosa resta sul dispositivo
 

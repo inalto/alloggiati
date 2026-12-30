@@ -9,11 +9,13 @@ I file sono nella sezione **Assets**, in fondo alla versione. Il numero nel nome
 | Windows | quello che finisce con `-setup.exe` (in alternativa `.msi`) |
 | Mac con processore Apple (M1 e successivi) | `.dmg` con `aarch64` nel nome |
 | Mac con processore Intel | `.dmg` con `x64` nel nome |
-| Linux, qualsiasi distribuzione | `.AppImage` |
+| Linux, la maggior parte delle distribuzioni recenti | `.AppImage` |
 | Debian, Ubuntu e derivate | `.deb` |
 | Fedora, openSUSE e derivate | `.rpm` |
 | Android | `.apk` |
 | iPhone | vedi la sezione iPhone più sotto |
+
+I file per Linux sono solo per computer a 64 bit Intel o AMD (x86_64), non per ARM (per esempio Raspberry Pi). Sulle distribuzioni più vecchie di Ubuntu 22.04 potrebbero non funzionare.
 
 Ignora i file che finiscono con `.sig` o `.app.tar.gz` e il file `latest.json`: servono agli aggiornamenti automatici. Se manca il file per il tuo sistema, la versione potrebbe essere appena uscita: i file vengono aggiunti uno alla volta.
 

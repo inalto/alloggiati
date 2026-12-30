@@ -32,7 +32,7 @@ Poi segui queste pagine nell'ordine:
 
 ## Cosa sapere prima di affidarsi all'app
 
-- **È alla versione 0.1.0 ed è giovane.** Durante lo sviluppo è stata provata con un servizio finto e soprattutto su Windows; le prove su telefoni veri sono ancora da fare. Nei primi giorni controlla sul portale che ogni invio risulti davvero.
+- **È alla versione 0.1.0 ed è giovane.** Finora è stata provata solo su Windows e con un servizio simulato, non con il portale vero. Le versioni per macOS, Linux, Android e iPhone sono ancora da provare. Nei primi giorni controlla sul portale che ogni invio risulti davvero.
 - **La comunicazione resta una tua responsabilità.** Se l'app non funziona, usa il portale.
 - **Il portale accetta solo gli arrivi di oggi e di ieri.**
 - **Le ricevute si possono scaricare per 30 giorni**, escluso oggi.
