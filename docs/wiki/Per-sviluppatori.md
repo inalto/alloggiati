@@ -99,4 +99,4 @@ Un tag `vX.Y.Z`, uguale alla versione in `src-tauri/tauri.conf.json`, avvia la c
 2. Per una modifica crea un fork, lavora su un ramo e apri una pull request verso `master`.
 3. Aggiungi un test per ogni comportamento nuovo o corretto.
 
-La licenza dichiarata nei pacchetti è MIT oppure Apache-2.0, a scelta.
+Il progetto è software libero con licenza GNU GPL, versione 3 o successiva (GPL-3.0-or-later): il testo è nel file `LICENSE` del repository.

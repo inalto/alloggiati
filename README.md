@@ -102,3 +102,9 @@ Android e iOS non sono ancora stati provati su un dispositivo. Prima di usarli c
 
 **Invii**
 - Dopo un invio dall'esito incerto non si riprova mai in automatico: controlla "Analisi Invii" sul portale.
+
+## Licenza
+
+© 2026 Martini Multimedia s.a.s. Software libero distribuito con licenza GNU General Public License, versione 3 o successiva (GPL-3.0-or-later): vedi [LICENSE](LICENSE). Viene fornito senza alcuna garanzia.
+
+I modelli OCR scaricati dall'app (ocrs-models di Robert Knight) sono distribuiti con licenza CC BY-SA 4.0.
