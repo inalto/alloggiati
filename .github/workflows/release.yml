@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build:
+    # Avviato a mano rifà solo Android e iOS per la versione corrente.
+    if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
@@ -79,6 +81,7 @@ jobs:
   android:
     # Dopo gli installatori, così la release esiste già.
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -102,11 +105,15 @@ jobs:
         with:
           workspaces: apps/alloggiati/src-tauri -> target
 
+      # I progetti generati richiamano `cargo tauri`.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2.13.1
+
       - name: Strumenti
         working-directory: apps/alloggiati
         run: |
           npm ci
-          npm install --global @tauri-apps/cli@^2
 
       - name: Chiave di firma
         working-directory: apps/alloggiati/src-tauri/gen/android
@@ -122,7 +129,7 @@ jobs:
         working-directory: apps/alloggiati
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          tauri android build --apk --target aarch64 --target armv7 --ci
+          cargo tauri android build --apk --target aarch64 --target armv7 --ci
 
       - name: Pubblica l'APK nella release
         working-directory: apps/alloggiati
@@ -140,6 +147,7 @@ jobs:
     # IPA NON firmato: per installarlo va firmato con un proprio certificato
     # Apple. La distribuzione normale passa da TestFlight (scripts/testflight.sh).
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: macos-latest
     continue-on-error: true
     steps:
@@ -159,11 +167,15 @@ jobs:
         with:
           workspaces: apps/alloggiati/src-tauri -> target
 
+      # I progetti generati richiamano `cargo tauri`.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2.13.1
+
       - name: Strumenti
         working-directory: apps/alloggiati
         run: |
           npm ci
-          npm install --global @tauri-apps/cli@^2
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
 
       - name: Progetto Xcode senza firma
@@ -177,13 +189,14 @@ jobs:
           t = t.replace(a, a + '      CODE_SIGNING_ALLOWED: "NO"\n      CODE_SIGNING_REQUIRED: "NO"\n      CODE_SIGN_IDENTITY: ""\n')
           open(p, "w").write(t)
           PY
+          mkdir -p Externals assets
           xcodegen generate
 
       - name: Archivio
         working-directory: apps/alloggiati
         run: |
           # L'esportazione fallisce per forza senza firma: conta l'archivio.
-          tauri ios build --target aarch64 --ci || true
+          cargo tauri ios build --target aarch64 --ci || true
           test -d src-tauri/gen/apple/build/alloggiati-gui_iOS.xcarchive/Products/Applications/Alloggiati.app
 
       - name: Pubblica l'IPA non firmato
