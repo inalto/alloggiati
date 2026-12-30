@@ -420,7 +420,7 @@ fn licence_field(lines: &[Line], tag: &str) -> Option<String> {
             .find(|i| {
                 matches!(
                     line.folded.get(*i..i + 3),
-                    Some([' ', '4', 'A' | 'B' | 'C' | 'D'])
+                    Some([' ', '4', 'A'..='D'])
                 )
             })
             .unwrap_or(line.text.len());
