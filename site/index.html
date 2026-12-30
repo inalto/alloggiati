@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Alloggiati: schedine degli ospiti da telefono e computer</title>
+  <meta name="description" content="App gratuita per B&amp;B, case vacanza e hotel: leggi il documento dell'ospite da una foto, invia la schedina ad Alloggiati Web e scarica le ricevute. Progetto indipendente, non affiliato alla Polizia di Stato.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef2f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1414" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://inalto.github.io/alloggiati/">
+  <link rel="icon" href="img/icona-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/icona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icona-256.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Alloggiati">
+  <meta property="og:url" content="https://inalto.github.io/alloggiati/">
+  <meta property="og:title" content="Alloggiati: schedine degli ospiti da telefono e computer">
+  <meta property="og:description" content="Leggi il documento da una foto, controlla i dati, invia la schedina ad Alloggiati Web e scarica le ricevute. Progetto indipendente, non affiliato alla Polizia di Stato.">
+  <meta property="og:image" content="https://inalto.github.io/alloggiati/img/anteprima.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="L'app Alloggiati: riepilogo di una schedina sul telefono, con dati di prova.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="stile.css">
+  <script src="pagina.js" defer></script>
+</head>
+<body>
+  <a class="salta" href="#contenuto">Vai al contenuto</a>
+
+  <header class="testata">
+    <div class="largo">
+      <a class="marchio" href="./"><img src="img/icona.svg" alt="" width="36" height="36">Alloggiati</a>
+      <nav aria-label="Sezioni della pagina">
+        <ul>
+          <li><a href="#come-funziona">Come funziona</a></li>
+          <li><a href="#funzioni">Funzioni</a></li>
+          <li><a href="#scarica">Scarica</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="https://github.com/inalto/alloggiati/wiki">Guida</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto" tabindex="-1">
+    <section class="apertura largo" aria-labelledby="titolo">
+      <div class="apertura-testo">
+        <h1 id="titolo">Le schedine degli ospiti, dal documento all'invio</h1>
+        <p class="guida">Alloggiati è un'app gratuita per chi gestisce B&amp;B, case vacanza, affittacamere e hotel. Fotografi il documento, controlli i dati e invii la schedina al portale Alloggiati Web. Poi l'app scarica le ricevute.</p>
+        <p class="azioni">
+          <a class="bottone" href="https://github.com/inalto/alloggiati/releases/latest">Scarica</a>
+          <a class="bottone secondario" href="#scarica">Quale file mi serve?</a>
+        </p>
+        <p class="minuto">Per Windows, macOS, Linux e Android. Su iPhone, per ora, <a href="#iphone">con limiti</a>.</p>
+        <p class="indipendente"><strong>Progetto indipendente, non affiliato alla Polizia di Stato.</strong> Non è un prodotto ufficiale.</p>
+      </div>
+      <div class="apertura-immagini">
+        <div class="finestra">
+          <picture>
+            <source srcset="img/pc-home-scuro.webp" media="(prefers-color-scheme: dark)">
+            <img src="img/pc-home.webp" width="1600" height="1037" alt="L'app sul computer: il pulsante Nuovo arrivo, le cose da sistemare e gli arrivi ancora da inviare.">
+          </picture>
+        </div>
+        <div class="telefono">
+          <picture>
+            <source srcset="img/tel-riepilogo-scuro.webp" media="(prefers-color-scheme: dark)">
+            <img src="img/tel-riepilogo.webp" width="600" height="1298" alt="L'app sul telefono: il riepilogo della schedina con i pulsanti Verifica e Invia.">
+          </picture>
+        </div>
+      </div>
+    </section>
+
+    <aside class="largo" aria-labelledby="stato-titolo">
+      <div class="avviso">
+        <h2 id="stato-titolo">L'app è giovane: usala con attenzione</h2>
+        <p>È alla prima versione, la 0.1.0. Finora è stata provata con un servizio simulato, non con il portale vero, e le versioni per Android e iPhone non sono ancora state provate su telefoni veri. Dopo i primi invii entra in Alloggiati Web e controlla che le schedine ci siano.</p>
+      </div>
+    </aside>
+
+    <section class="largo" id="come-funziona" aria-labelledby="come-titolo">
+      <h2 id="come-titolo">Come funziona</h2>
+      <p class="guida">Dall'arrivo dell'ospite all'invio, con il telefono in mano. Sul computer i passi sono gli stessi.</p>
+      <ol class="passi">
+        <li>
+          <div class="passo-testo">
+            <h3>Apri un nuovo arrivo</h3>
+            <p>Scegli ospite singolo, famiglia o gruppo, la data e le notti.</p>
+          </div>
+          <div class="telefono">
+            <picture>
+              <source srcset="img/tel-nuovo-arrivo-scuro.webp" media="(prefers-color-scheme: dark)">
+              <img src="img/tel-nuovo-arrivo.webp" width="600" height="1298" loading="lazy" alt="Schermata Nuovo arrivo: struttura, chi arriva, data di arrivo oggi o ieri, numero di notti.">
+            </picture>
+          </div>
+        </li>
+        <li>
+          <div class="passo-testo">
+            <h3>Fotografa il documento</h3>
+            <p>L'app legge i dati sul telefono. Se preferisci, li scrivi a mano.</p>
+          </div>
+          <div class="telefono">
+            <picture>
+              <source srcset="img/tel-lettura-scuro.webp" media="(prefers-color-scheme: dark)">
+              <img src="img/tel-lettura.webp" width="600" height="1298" loading="lazy" alt="Lettura in corso di un documento di prova, con la possibilità di annullare e compilare a mano.">
+            </picture>
+          </div>
+        </li>
+        <li>
+          <div class="passo-testo">
+            <h3>Controlla i campi</h3>
+            <p>Quelli letti con poca sicurezza sono in giallo: vanno confermati prima dell'invio.</p>
+          </div>
+          <div class="telefono">
+            <picture>
+              <source srcset="img/tel-campi-letti-scuro.webp" media="(prefers-color-scheme: dark)">
+              <img src="img/tel-campi-letti.webp" width="600" height="1298" loading="lazy" alt="Avviso con tre campi da controllare: cognome, nome e luogo di rilascio.">
+            </picture>
+          </div>
+        </li>
+        <li>
+          <div class="passo-testo">
+            <h3>Verifica e invia</h3>
+            <p>La verifica controlla i dati senza registrarli. L'invio non si può annullare, quindi l'app chiede conferma.</p>
+          </div>
+          <div class="telefono">
+            <picture>
+              <source srcset="img/tel-inviato-scuro.webp" media="(prefers-color-scheme: dark)">
+              <img src="img/tel-inviato.webp" width="600" height="1298" loading="lazy" alt="Esito dell'invio: la schedina è stata acquisita, la ricevuta arriva dal giorno dopo.">
+            </picture>
+          </div>
+        </li>
+      </ol>
+      <p class="minuto">Le immagini usano un documento e nomi inventati.</p>
+    </section>
+
+    <section class="fascia" aria-labelledby="serve-titolo">
+      <div class="largo due">
+        <div>
+          <h2 id="serve-titolo">Cosa serve per cominciare</h2>
+          <p>L'app usa il tuo accesso ad Alloggiati Web. Al primo avvio ti chiede tre cose:</p>
+          <ul>
+            <li>il <strong>nome utente</strong> del portale;</li>
+            <li>la <strong>password</strong>;</li>
+            <li>la <strong>WSKEY</strong>, cioè la chiave che permette a un programma di collegarsi al portale al posto tuo.</li>
+          </ul>
+          <p>La WSKEY si genera nel portale: menu utente, voce «Chiave Web Service». Va rigenerata ogni volta che cambi la password.</p>
+        </div>
+        <div>
+          <h2>Limiti da conoscere</h2>
+          <ul>
+            <li>Il portale accetta solo arrivi <strong>di oggi e di ieri</strong>. Per quelli più vecchi l'app ti dice di contattare la Questura.</li>
+            <li>Le ricevute disponibili sono quelle degli <strong>ultimi 30 giorni</strong>, escluso oggi. Quelle più vecchie non si recuperano più da qui.</li>
+            <li>La lettura delle foto può sbagliare. I dati inviati restano sotto la tua responsabilità: confrontali sempre con il documento.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="largo" id="funzioni" aria-labelledby="funzioni-titolo">
+      <h2 id="funzioni-titolo">Cosa fa ogni giorno</h2>
+
+      <div class="funzione">
+        <div class="funzione-testo">
+          <h3>Scarica le ricevute al posto tuo</h3>
+          <p>Sul computer l'app resta nell'area di notifica e una volta al giorno scarica le ricevute mancanti in una cartella che scegli tu. Può aprirsi da sola all'accensione.</p>
+          <p>Sul telefono le scarica quando apri l'app.</p>
+        </div>
+        <div class="finestra">
+          <picture>
+            <source srcset="img/pc-ricevute-scuro.webp" media="(prefers-color-scheme: dark)">
+            <img src="img/pc-ricevute.webp" width="1600" height="1037" loading="lazy" alt="Elenco delle ricevute sul computer: per ogni giorno lo stato, Scaricata o Nessun invio, e il pulsante Apri.">
+          </picture>
+        </div>
+      </div>
+
+      <div class="funzione inversa">
+        <div class="funzione-testo">
+          <h3>Ti dice com'è andato ogni invio</h3>
+          <p>Per ogni arrivo vedi se è una bozza, se è stato inviato o se qualche schedina è stata rifiutata.</p>
+          <p>Se la connessione cade durante l'invio, l'app non riprova da sola: rischierebbe di registrare due volte lo stesso ospite. Ti spiega invece come controllare sul portale.</p>
+        </div>
+        <div class="telefono">
+          <picture>
+            <source srcset="img/tel-esito-incerto-scuro.webp" media="(prefers-color-scheme: dark)">
+            <img src="img/tel-esito-incerto.webp" width="600" height="1298" loading="lazy" alt="Avviso «Non sappiamo se l'invio è riuscito», con le istruzioni per controllare sul portale.">
+          </picture>
+        </div>
+      </div>
+
+      <dl class="altre">
+        <div>
+          <dt>Più strutture e appartamenti</dt>
+          <dd>Puoi usare più account e, con la gestione appartamenti, scegliere l'appartamento per ogni arrivo.</dd>
+        </div>
+        <div>
+          <dt>Comuni e stati suggeriti</dt>
+          <dd>Scrivi le prime lettere e scegli dall'elenco ufficiale. I codici li mette l'app.</dd>
+        </div>
+        <div>
+          <dt>Promemoria</dt>
+          <dd>Una notifica ti avvisa se un arrivo non è stato inviato o se manca una ricevuta. Se vuoi, gli avvisi arrivano anche su altri dispositivi con ntfy.</dd>
+        </div>
+        <div>
+          <dt>Aggiornamenti</dt>
+          <dd>Su Windows, macOS e Linux (AppImage) l'app segnala le nuove versioni e le installa quando decidi tu.</dd>
+        </div>
+        <div>
+          <dt>Riga di comando</dt>
+          <dd>Per chi è pratico c'è il comando <code>alloggiati</code>, che scarica le ricevute e controlla i file. Non invia schedine e va compilato dal codice.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="fascia" id="scarica" aria-labelledby="scarica-titolo">
+      <div class="largo">
+        <h2 id="scarica-titolo">Scarica</h2>
+        <p class="guida">I file di tutti i sistemi sono nella stessa pagina, su GitHub. Qui trovi quale prendere e cosa aspettarti alla prima apertura.</p>
+        <p class="azioni"><a class="bottone" href="https://github.com/inalto/alloggiati/releases/latest">Vai ai file dell'ultima versione</a></p>
+        <ul class="sistemi">
+          <li id="windows" data-sistema="windows">
+            <h3>Windows</h3>
+            <p class="file">File <code>.exe</code> oppure <code>.msi</code></p>
+            <p>Se non sai quale scegliere, prendi il file <code>.exe</code>. Windows può avvisarti che l'autore è sconosciuto: scegli «Ulteriori informazioni» e poi «Esegui comunque», ma solo se il file viene dalla pagina indicata qui.</p>
+            <p>Si aggiorna dall'app.</p>
+          </li>
+          <li id="macos" data-sistema="macos">
+            <h3>macOS</h3>
+            <p class="file">File <code>.dmg</code></p>
+            <p>Ce ne sono due: <code>aarch64</code> per i Mac con chip Apple (M1 e successivi), <code>x64</code> per i Mac con processore Intel.</p>
+            <p>L'app non è notarizzata da Apple, quindi al primo avvio il Mac la blocca. Per autorizzarla apri Impostazioni di Sistema, «Privacy e sicurezza», e scegli «Apri comunque».</p>
+            <p>Si aggiorna dall'app.</p>
+          </li>
+          <li id="linux" data-sistema="linux">
+            <h3>Linux</h3>
+            <p class="file">File <code>.AppImage</code>, <code>.deb</code> oppure <code>.rpm</code></p>
+            <p>L'AppImage si aggiorna dall'app: prima di aprirla va resa eseguibile. Con <code>.deb</code> (Debian, Ubuntu) e <code>.rpm</code> (Fedora e simili) le nuove versioni si scaricano a mano.</p>
+          </li>
+          <li id="android" data-sistema="android">
+            <h3>Android</h3>
+            <p class="file">File <code>.apk</code></p>
+            <p>L'app non è sul Play Store. Scarica il file dal telefono, aprilo e consenti l'installazione quando Android lo chiede.</p>
+            <p>Non si aggiorna da sola: per ogni nuova versione va scaricato e installato il nuovo file.</p>
+          </li>
+          <li id="iphone" data-sistema="iphone">
+            <h3>iPhone</h3>
+            <p class="file">Non ancora pronta per tutti</p>
+            <p>La distribuzione con TestFlight, il servizio di Apple per le app in prova, non è ancora attiva.</p>
+            <p>Tra i file c'è un <code>.ipa</code> non firmato: serve solo a chi sa firmarlo con il proprio account sviluppatore Apple.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="largo" id="privacy" aria-labelledby="privacy-titolo">
+      <h2 id="privacy-titolo">Dove vanno i dati degli ospiti</h2>
+      <p class="guida">I dati restano sul tuo dispositivo, tranne quelli che invii al portale della Polizia di Stato. L'app non ha un suo server e noi non riceviamo nulla.</p>
+      <div class="due">
+        <div>
+          <h3>Sul tuo dispositivo</h3>
+          <ul>
+            <li>Il documento viene letto in locale. La foto non viene conservata.</li>
+            <li>Password e WSKEY stanno nel portachiavi del sistema.</li>
+            <li>I dati degli ospiti si cancellano dopo che la ricevuta è stata scaricata. Se l'arrivo non è mai stato inviato, dopo 7 giorni. Quelli con esito incerto restano finché non li chiarisci. Puoi disattivare la cancellazione.</li>
+            <li>L'archivio dell'app <strong>non è cifrato</strong>: proteggi il dispositivo con una password e, se puoi, con la cifratura del disco.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Cosa esce dal dispositivo</h3>
+          <ul>
+            <li>Verso <strong>Alloggiati Web</strong>: le schedine e le tue credenziali, per verificare, inviare e scaricare le ricevute.</li>
+            <li>Verso <strong>internet, senza dati degli ospiti</strong>: il download dei modelli per leggere i documenti (circa 12 MB, una volta sola, su tua richiesta) e, sul computer, la ricerca di aggiornamenti su GitHub.</li>
+            <li>Verso <strong>ntfy</strong>, solo se lo attivi: avvisi generici, senza dati degli ospiti.</li>
+            <li>Verso <strong>Ollama</strong>, solo se lo attivi nelle impostazioni avanzate: le foto dei documenti vanno al computer che indichi. Usalo solo se è tuo.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="minuto">Questa pagina non usa cookie né strumenti di statistica. È ospitata su GitHub Pages.</p>
+    </section>
+
+    <section class="fascia" aria-labelledby="altro-titolo">
+      <div class="largo">
+        <h2 id="altro-titolo">Guida, codice e segnalazioni</h2>
+        <ul class="collegamenti">
+          <li><a href="https://github.com/inalto/alloggiati/wiki">Guida nella wiki</a><span>Come installare e usare l'app, passo per passo.</span></li>
+          <li><a href="https://github.com/inalto/alloggiati">Codice sorgente</a><span>È pubblico: chiunque può controllare cosa fa l'app.</span></li>
+          <li><a href="https://github.com/inalto/alloggiati/issues">Segnala un problema</a><span>Serve un account GitHub. Le segnalazioni sono pubbliche: non scrivere mai dati di ospiti, password o WSKEY.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="largo">
+    <p class="indipendente"><strong>Progetto indipendente, non affiliato alla Polizia di Stato.</strong> Alloggiati non è un prodotto ufficiale e non è approvato né sostenuto dalla Polizia di Stato. «Alloggiati Web» è il nome del portale a cui l'app si collega.</p>
+    <div class="autore">
+      <a href="https://martini-multimedia.net">
+        <picture>
+          <source srcset="img/martini-multimedia-chiaro.svg" media="(prefers-color-scheme: dark)">
+          <img src="img/martini-multimedia.svg" width="146" height="60" alt="Martini Multimedia" loading="lazy">
+        </picture>
+      </a>
+      <address>
+        Realizzata da Martini Multimedia s.a.s.<br>
+        Fraz. Le Ronc Dessous, 15, 11020 Saint-Vincent (AO)<br>
+        P. IVA IT01099890079<br>
+        <a href="https://martini-multimedia.net">martini-multimedia.net</a>
+      </address>
+    </div>
+  </footer>
+</body>
+</html>
