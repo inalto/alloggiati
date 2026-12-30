@@ -45,7 +45,20 @@ Le credenziali restano comunque nella voce `it.inalto.alloggiati` del portachiav
 - "Ho controllato" compare solo dopo che ogni campo incerto è passato sullo schermo.
 - Dopo un errore di invio decide lo stato salvato nell'archivio: se l'arrivo non è più una bozza si apre il suo esito, mai un nuovo invio.
 - Sul telefono i PDF si vedono con `pdfjs-dist`, caricato solo quando serve.
-- Schermate di esempio, con dati finti, in `docs/screenshots/`: fatte a mano, precedono le ultime modifiche a lettura, riepilogo ed elenco arrivi.
+- Schermate di esempio, con dati finti, in `docs/screenshots/`: si rigenerano con `npm run screenshots`, vedi "Schermate".
+
+## Schermate
+
+```sh
+npm run screenshots     # rifà docs/screenshots
+```
+
+`scripts/screenshots.mjs` avvia Vite con i dati finti di `src/lib/mock.ts` (porta 1431, o la prima libera dopo) e guida Microsoft Edge, che deve essere installato, con `playwright-core`. Il documento fotografato è un fac-simile disegnato dallo script. Nessuna richiesta esce dal computer.
+
+- `mobile-*`: 390x844 a densità doppia; `desktop-*`: 1280x800. Il suffisso `-scuro` è il tema scuro.
+- Il numero indica il passo, uguale nelle due serie: il PDF della ricevuta (16) c'è solo sul telefono, l'aggiornamento disponibile (19) solo sul computer.
+- Lo script cancella i vecchi `mobile-*` e `desktop-*`, e fallisce se la pagina segnala errori.
+- Le date sono quelle del giorno in cui si lancia: tutte le immagini cambiano a ogni esecuzione.
 
 ## Per chi scrive l'interfaccia
 
