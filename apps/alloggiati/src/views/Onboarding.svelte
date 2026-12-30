@@ -7,9 +7,12 @@
     type Account,
   } from "../lib/api";
   import ModelsDownload from "../components/ModelsDownload.svelte";
+  import Notice from "../components/Notice.svelte";
+  import UpdateActions from "../components/UpdateActions.svelte";
   import { app } from "../lib/app.svelte";
   import { nav } from "../lib/nav.svelte";
   import { ui } from "../lib/ui.svelte";
+  import { updates } from "../lib/updates.svelte";
   import AccountForm from "./AccountForm.svelte";
 
   type Step = "account" | "scan" | "notify";
@@ -71,6 +74,17 @@
       {:else}Notifiche{/if}
     </h1>
   </header>
+
+  <!-- Chi installa una versione vecchia lo scopre subito, prima di inserire le credenziali. -->
+  {#if !app.mobile}
+    {const news = $derived(updates.inHome && updates.info ? `È disponibile la versione ${updates.info.version}` : "")}
+    <p class="sr-only" role="status">{news}</p>
+    {#if news}
+      <Notice title={news}>
+        <UpdateActions onlater={() => updates.postpone()} />
+      </Notice>
+    {/if}
+  {/if}
 
   {#if step === "account"}
     <p>Servono le credenziali del portale della Polizia di Stato e la chiave per il servizio web.</p>
