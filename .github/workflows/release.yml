@@ -1,6 +1,8 @@
 # Costruisce gli installatori per Windows, Linux e macOS e pubblica la release
 # con latest.json, il file che l'app legge per aggiornarsi da sola.
 # Parte quando si invia un tag vX.Y.Z uguale alla versione in tauri.conf.json.
+# Ogni pacchetto è indipendente: se un job non riesce, "Re-run failed jobs"
+# rifà solo quello e lo aggiunge alla stessa release.
 name: Rilascio
 
 on:
@@ -16,7 +18,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release:
+    # Crea subito la release, così ogni pacchetto si pubblica per conto suo:
+    # se GitHub non trova una macchina macOS, Android e gli altri escono lo stesso.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release per la versione corrente
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./apps/alloggiati/src-tauri/tauri.conf.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "v${VERSION}" ]; then
+            echo "Il tag $GITHUB_REF_NAME non corrisponde alla versione ${VERSION} in tauri.conf.json"
+            exit 1
+          fi
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "La release v${VERSION} esiste già"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            # Non ancora "latest": lo diventa quando c'è il primo latest.json,
+            # altrimenti le app installate troverebbero una release senza manifesto.
+            gh release create "v${VERSION}" --verify-tag --latest=false \
+              --title "Alloggiati v${VERSION}" \
+              --notes "Installatori per Windows, Linux e macOS. Chi ha già l'app riceve l'aggiornamento dall'app stessa."
+          else
+            echo "La release v${VERSION} non esiste: si crea inviando il tag v${VERSION}"
+            exit 1
+          fi
+
   build:
+    needs: release
     # Avviato a mano rifà solo Android e iOS per la versione corrente.
     if: github.event_name == 'push'
     strategy:
@@ -78,10 +110,19 @@ jobs:
           includeUpdaterJson: true
           args: ${{ matrix.args }}
 
+      - name: Segna la release come ultima
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Rifare un rilascio vecchio non deve togliere il posto a uno più nuovo.
+          LATEST="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          if [ -z "$LATEST" ] || [ "$(printf '%s\n%s\n' "$LATEST" "$GITHUB_REF_NAME" | sort -V | tail -n 1)" = "$GITHUB_REF_NAME" ]; then
+            gh release edit "$GITHUB_REF_NAME" --latest
+          fi
+
   android:
-    # Dopo gli installatori, così la release esiste già.
-    needs: build
-    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    needs: release
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -146,8 +187,7 @@ jobs:
   ios:
     # IPA NON firmato: per installarlo va firmato con un proprio certificato
     # Apple. La distribuzione normale passa da TestFlight (scripts/testflight.sh).
-    needs: build
-    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    needs: release
     runs-on: macos-latest
     continue-on-error: true
     steps:
